@@ -1,0 +1,2 @@
+# EdoPrompt
+AI prompt truncation
