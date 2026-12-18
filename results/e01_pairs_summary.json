@@ -1,0 +1,30 @@
+{
+  "n_sentences": 56049,
+  "n_natural_pairs": 32922,
+  "natural_cos_hist": {
+    "count": 32922.0,
+    "mean": 0.646449155790042,
+    "std": 0.10517362524585946,
+    "min": 0.5000326633453369,
+    "25%": 0.5614345669746399,
+    "50%": 0.6280512809753418,
+    "75%": 0.7118884921073914,
+    "max": 1.0000001192092896
+  },
+  "synthetic_by_type": {
+    "negation": 1233,
+    "paraphrase": 1196,
+    "add_detail": 680,
+    "compress": 496,
+    "surface": 356,
+    "filler": 355,
+    "entity": 217,
+    "number": 157,
+    "constraint": 83
+  },
+  "synthetic_by_split": {
+    "train": 1762,
+    "test": 1697,
+    "calib": 1314
+  }
+}

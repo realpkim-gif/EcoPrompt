@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# EcoPrompt
+.idea/
+data_cache/
+# derived data (rebuilt by experiments/e00-e03); private Claude Code prompts never leave this machine
+data/private/
+data/prompts_public.csv
+prompts.csv
+logs/*_stdout.txt
+__pycache__/

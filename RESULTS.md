@@ -1,0 +1,261 @@
+# EcoPrompt — experimental results (first full run)
+
+All numbers below come from the scripts in `experiments/`. They are regenerated into
+[results/tables.md](results/tables.md) and [figures/](figures/), and each one is backed by a JSON file in
+[results/](results/) and a log in [logs/](logs/). Hardware: RTX 4060 Laptop (8 GB), i9-14900HX, 32 GB RAM,
+PyTorch 2.11 + CUDA 12.8. Seed 42 throughout.
+
+> **Label provenance (read first).** Pair labels are either (a) *by construction* for synthetic variants or
+> (b) assigned by **Claude** for natural sentence pairs and for the natural deletions the pipelines made.
+> **No label has been reviewed by a human yet.** Every row carries `label_source`. A label audit
+> (Section 2) estimates how noisy the LLM-generated variants are. A human pass over
+> `data_cache/derived/natural_to_label.csv` and `e2e_to_label.txt` is the most important next step
+> before these numbers can be called final.
+
+## 1. Data
+
+| Source | Prompts (train / calib / test) | Notes |
+|---|---|---|
+| LongBench (qasper, multifieldqa_en, hotpotqa, 2wikimqa, musique, narrativeqa) | 193 / 71 / 96 | 60 per subset, contexts middle-truncated to 4,000 cl100k tokens at sentence boundaries |
+| SQuAD 2.0 dev | 233 / 70 / 97 | one question per paragraph, split by article |
+| Claude Code history (owner's own prompts) | 111 / 66 / 51 | 573 raw → 345 excluded by a privacy screen → 228 kept; text stays in git-ignored `data/private/` |
+
+Splits are source-disjoint: by article title, LongBench item, or session, using a SHA-1 hash of the group.
+Nothing tuned on test.
+
+**Pairs.**
+- 4,754 synthetic (reference, variant) pairs. Rule edits: number, negation, entity, constraint, filler,
+  surface. Qwen2.5-3B rewrites: paraphrase, compress, add-detail.
+- 430 natural pairs (nearest retained sentence, cosine ≥ 0.5), stratified by cosine bin and veto outcome,
+  each labeled by Claude. Only **46/430 (10.7%)** of natural high-cosine neighbours were truly redundant.
+  Most are list entries, narrative beats, or near-duplicates with a different name, number, or date.
+- Calib/test variant counts were raised before any test evaluation (paper §3.4 "expand if needed")
+  because the zero-failure test needs ≥ 299 safe deletions per split.
+- Final: train 2,016 (920 safe), calib 1,395 (679 safe), test 1,773 (831 safe).
+
+## 2. Label audit of LLM-generated variants (e03b)
+
+150 random public-text pairs were re-read, and each construction label was checked.
+
+| Variant | Construction label | Correct | Agreement [95% CI] |
+|---|---|---|---|
+| add_detail | unsafe | 50/50 | 1.000 [0.929, 1.000] |
+| paraphrase | safe | 54/60 | 0.900 [0.795, 0.962] |
+| compress | safe | 35/40 | 0.875 [0.732, 0.958] |
+
+About 10–12% of LLM "safe" rewrites drift in meaning. Examples: "Members" → "Citizens", "by" → "with",
+"most" → "all", "had been intended to promote" → "promoted". Because test labels come from the same
+process, **precision measured on synthetic pairs is optimistic** by up to that amount for those
+variant types. The rule-based variants are exact edits and need no audit.
+
+## 3. Hard vetoes (train-only design iteration)
+
+The original vetoes (v1) rejected **36%** of *safe* training pairs. Error analysis on the **train split only**
+led to v2, which is kept in `vetoes.py` next to v1 for the ablation:
+- units count only when attached to a number;
+- sentence-initial discourse words are not entities;
+- constraint markers are directional (veto only when the candidate *adds* a constraint) and modal synonyms
+  are merged;
+- "non-" negation is recognised.
+
+| Rule set | Safe pairs passing (train) | Unsafe pairs passing (train) | Test recall of learned rule (same precision) |
+|---|---|---|---|
+| v1 | 63.8% | 19.7% | 0.552 (P = 0.987) |
+| v2 | 82.4% | 21.2% | **0.680** (P = 0.988) |
+
+v2 still rejects 17.8% of safe calibration pairs: constraint 41, entity 35, negation 17, identifier 7, mixed others.
+
+## 4. Logistic deletion-risk model and calibration (e04)
+
+**Fit.** PyTorch, full-batch L-BFGS, BCE, small L2, 989 rule-eligible training pairs (230 unsafe):
+
+  p = σ(−2.091·s − 4.060·e − 0.292·ℓ_z + 3.383)
+
+scikit-learn recovers the same weights to 3 decimals. Higher cosine *s* and higher entailment *e* both lower
+risk; longer candidates are slightly safer.
+
+**Probability quality** (held-out eligible test pairs, n = 791): Brier 0.043 (base rate 0.100), ECE 0.067,
+AUC 0.943. Reliability plot: `figures/fig_reliability.png`.
+
+**Threshold selection (exact binomial, α = 0.05).** The paper's primary rule was run first. A
+pre-declared fallback ladder was used only where it abstained, and every tier is logged.
+- **Screening τ.** The strict rule (screening *and* vetoes reach 99% recall of safe pairs) abstains at every
+  target, because vetoes alone reject 17.8% of safe pairs and τ cannot fix that. The cosine-only recall rule
+  gives **τ = 0.51** at p0 = 0.99.
+- **Risk λ.** At p0 = 0.99 no λ qualifies: with 558 safe of 640 calibration candidates, the deletions at
+  any λ include too many failures. At the next tier, p0 = 0.975, **λ = 0.105** (calib m = 462, a = 457,
+  precision 0.989, b = 0.026).
+
+**Held-out pair-level decisions (test).** Full table in `results/tables.md`.
+
+| Rule | Precision | Recall | Deletions m | Safe a | 95% lower bound | ≥99% claim | ≥95% claim |
+|---|---|---|---|---|---|---|---|
+| **EcoPrompt learned (τ=0.51, vetoes v2, λ=0.105)** | **0.988** | 0.680 | 572 | 565 | 0.977 | no | **yes** |
+| cosine ≥ 0.90 + vetoes | 0.943 | 0.682 | 601 | 567 | 0.925 | no | no |
+| cosine ≥ 0.90, no vetoes | 0.578 | 0.791 | 1137 | 657 | 0.553 | no | no |
+| fixed cos ≥ 0.82 & ent ≥ 0.94 + vetoes (tuned on calib) | 0.987 | 0.664 | 559 | 552 | 0.977 | no | yes |
+| fixed cos ≥ 0.80 & ent ≥ 0.50 + vetoes | 0.980 | 0.765 | 649 | 636 | 0.968 | no | yes |
+| entailment ≥ 0.90 + vetoes | 0.984 | 0.736 | 622 | 612 | 0.973 | no | yes |
+| learned, no vetoes (ablation) | 0.935 | 0.776 | 690 | 645 | 0.917 | no | no |
+
+Honest reading:
+1. **Verification is what makes deletion safe.** Cosine alone at 0.90 deletes 42% wrongly. Vetoes plus an
+   entailment check raise precision to about 0.98–0.99.
+2. **The learned score is not clearly better than a well-chosen fixed entailment threshold.** Feature
+   ablations show entailment alone has AUC 0.947, against 0.943 for all three features. What the learned
+   rule adds is a calibrated probability and a principled threshold-selection procedure, not extra
+   ranking power.
+3. **No method supports a 99% safety claim** on this data. That would need ≥ 299 deletions with zero
+   failures. EcoPrompt's held-out precision is 98.8% with a 95% lower bound of 97.7%, so the supportable
+   claim is **≥ 95% (and ≥ 97.5% at the calibration target)**.
+4. One-decision-per-prompt confirmatory draws (20 seeds) yield a median m = 145 deletions. That is below 299, so
+   no draw can support 99%, as the paper's sample-size analysis predicts.
+5. On the 86 *natural* test pairs only, the rule deleted 10 (8 safe).
+
+## 5. Adaptive PCA (e05)
+
+- PCA (k = 64) fitted on train embeddings keeps 50.2% of variance. k = 128 keeps 69.2%, k = 256 keeps 89.3%.
+- **Shortlist recall** of the true nearest retained sentence with similarity ≥ 0.8 (calib, k = 64):
+  h = 1: 0.908, h = 2: 0.981, **h = 4: 0.997**, h = 8: 0.998, h = 16: 1.000.
+- **Theoretical crossover** for d = 768, k = 64 is n > 142.8, i.e. **143** (unit-cost model; verified in `tests/`).
+- **Measured crossover is far higher.** Median of repeated runs, quadratic fit, PCA counted as faster
+  only with a ≥ 10% margin:
+  - CPU, 1 thread: fitted crossover ≈ 1,250 sentences; PCA ≥ 10% faster at n ≥ 2,000 (n = 3,500: 0.19 s vs 0.45 s).
+  - GPU: fitted crossover ≈ 2,375; faster at n ≥ 3,500 (n = 5,000: 0.95 s vs 1.56 s).
+  - CPU, all 24 threads: never faster in the measured range.
+  - Per-step overheads (top-k, gathers, kernel launches) dominate the d·n vs k·n arithmetic.
+- **Frozen gate:** k = 64, h = 4, n_min = 2,000 (CPU 1-thread profile).
+- **Consequence:** held-out prompts have at most 336 eligible sentences (median 6.5), so the gate
+  never fires. Forcing PCA on every test prompt gives identical deletions and token counts to full
+  matching, so shortlist approximation cost nothing in quality.
+- **Matching is not the bottleneck.** In the end-to-end runs, encoding is 62% of preprocessing time and
+  NLI verification 31%. Greedy matching, PCA or not, is about 6%.
+
+## 6. End-to-end compression (e06, held-out test prompts)
+
+Two versions of each test prompt:
+- **natural**, as written;
+- **redundant**: each prompt's held-out synthetic variants (safe and unsafe) inserted as extra lines.
+  This gives ground truth for what *should* and *must not* be removed.
+
+| Method | Natural: input-token reduction | Redundant: token reduction | Injected safe removed | Injected unsafe removed (semantic) | Median latency |
+|---|---|---|---|---|---|
+| exact dedup | 0.35% | 0.41% | 19 / 822 | 0 | <1 ms |
+| cosine ≥ 0.90 + vetoes | 0.47% | 3.89% | 553 / 822 | 25 | 25 ms |
+| fixed (calib-tuned) | 0.44% | 3.49% | 542 / 822 | 5 | 25 ms |
+| **EcoPrompt learned** | **0.45%** | **3.70%** | **550 / 822 (66.9%)** | **6** | 24 ms |
+| EcoPrompt adaptive (gate) | 0.45% | 3.70% | 550 / 822 | 6 | 17 ms |
+| LLMLingua-2 @ rate 0.9 | 9.2% | 9.4% | – | – | 64 ms |
+| LLMLingua-2 @ rate 0.7 | 29.9% | 30.0% | – | – | 72 ms |
+
+Latency is per prompt with a GPU encoder; 95th percentile ≈ 0.6 s. Separately, 4 unsafe injected items lost a
+sentence to *exact* deduplication: their second sentence copied an original one that stayed in the prompt,
+so nothing was lost.
+
+**Deletion safety of every semantic deletion on test.** Injected deletions are judged by construction;
+natural deletions were Claude-labeled, and all 37 unique natural pairs are labeled.
+
+| Method | Deletions | Unsafe | Precision |
+|---|---|---|---|
+| **EcoPrompt learned / adaptive** | 587 | 10 (6 injected, 4 natural) | **0.983** |
+| fixed (calib-tuned) | 583 | 11 | 0.981 |
+| cosine ≥ 0.90 + vetoes | 625 | 57 | 0.909 |
+
+**Failure analysis** of the 6 injected unsafe deletions EcoPrompt made:
+- 2 are construction-label noise: the "add-detail" rewrite added nothing.
+- 3 are **real negation flips the polarity veto missed**, because the sentence still contained another
+  negative word: "do not believe" → "do believe" with "nonliving" elsewhere; "not even" → "even" with
+  "nothing" present.
+- 1 is a garbled double negative.
+
+The polarity check counts *presence*, not *count or scope*, of negation. This was found on test data, so
+the veto was **not** changed; it is listed as future work.
+
+**Against the paper's targets.**
+- **≥ 30% token reduction: not met by EcoPrompt on these benchmarks.** Real LongBench / SQuAD /
+  Claude-Code prompts contain very little sentence-level redundancy that is safe to delete: 0.45% of
+  input tokens. Even with injected redundancy it removes 3.7%, which is two-thirds of the safe
+  redundancy actually present.
+- Token-level compression (LLMLingua-2) easily reaches 30%. That is a different trade-off: it deletes
+  words everywhere instead of only verified-redundant sentences. Section 7 shows what that costs in
+  answer quality.
+- **≥ 20% cost reduction: not met.** Input-cost savings track token savings. At $3/M input tokens, the
+  244 natural test prompts go from $1.1422 to $1.1370 (−0.45%).
+- The energy model S_E(q) (paper Figure C) is plotted for reference only. With q ≈ 1.005 the modeled
+  energy saving is below the preprocessing overhead h, so it is net negative on natural prompts.
+
+## 7. Downstream answer quality (e07)
+
+Every unique test prompt text (1,531) was answered by local Qwen2.5-3B-Instruct with identical settings
+(pure greedy decoding, 40 new tokens, chunked prefill), then scored with token F1 / EM (SQuAD v2
+rules; unanswerable handled). Retention = 100 · F1_compressed / F1_original on the same prompts, with
+a paired-bootstrap 95% CI (2,000 resamples). Generation took 28 min.
+
+| Source | Version | Method | Input-token reduction | F1 original → compressed | Retention [95% CI] |
+|---|---|---|---|---|---|
+| SQuAD 2.0 | natural | **EcoPrompt** | 0.0% | 0.774 → 0.774 | 100.0% (nothing deleted) |
+| SQuAD 2.0 | natural | LLMLingua-2 @0.9 | 8.2% | 0.774 → 0.759 | 98.0% [90.4, 105.8] |
+| SQuAD 2.0 | natural | LLMLingua-2 @0.7 | 27.7% | 0.774 → 0.737 | 95.2% [85.2, 105.8] |
+| SQuAD 2.0 | redundant | **EcoPrompt** | 11.8% | 0.743 → 0.733 | **98.7% [92.3, 106.1]** |
+| SQuAD 2.0 | redundant | cosine ≥ 0.90 + vetoes | 12.9% | 0.743 → 0.735 | 98.9% [92.9, 104.7] |
+| SQuAD 2.0 | redundant | LLMLingua-2 @0.9 | 9.0% | 0.743 → 0.686 | 92.3% [83.9, 100.4] |
+| SQuAD 2.0 | redundant | LLMLingua-2 @0.7 | 29.1% | 0.743 → 0.698 | 94.0% [83.4, 105.5] |
+| LongBench | natural | **EcoPrompt** | 0.5% | 0.256 → 0.258 | **100.4% [97.5, 104.2]** |
+| LongBench | natural | LLMLingua-2 @0.9 | 9.3% | 0.256 → 0.253 | 98.8% [86.4, 114.3] |
+| LongBench | natural | LLMLingua-2 @0.7 | 30.0% | 0.256 → 0.214 | **83.4% [66.3, 102.1]** |
+| LongBench | redundant | **EcoPrompt** | 3.2% | 0.211 → 0.227 | 107.2% [97.1, 122.3] |
+| LongBench | redundant | cosine ≥ 0.90 + vetoes | 3.3% | 0.211 → 0.209 | 99.2% [91.0, 108.8] |
+| LongBench | redundant | LLMLingua-2 @0.7 | 30.0% | 0.211 → 0.212 | 100.4% [80.2, 129.0] |
+
+All methods, including exact / fixed / adaptive / PCA-forced, are in `results/tables.md`.
+Adaptive and PCA-forced give answers identical to learned.
+
+Reading:
+- **EcoPrompt meets the paper's ≥ 95% quality-retention target on every point estimate** (98.7–107%).
+  The lower CI bound is ≥ 95% only where it deletes little. On redundant SQuAD, n = 92 is too small to
+  exclude 92%.
+- **Injected redundancy hurts the model** (LongBench F1 0.256 → 0.211). Removing it with EcoPrompt
+  recovers part of the loss (→ 0.227). Cosine-only deletion, which also removes unsafe variants, does not.
+- **LLMLingua-2 at 30% compression loses 17% of LongBench F1** (point estimate; wide CI) and 5% on SQuAD.
+  That is the cost of token-level deletion that EcoPrompt avoids by design, at the price of much smaller
+  reductions.
+- Caveats: the 3B proxy's absolute LongBench F1 is low (0.21–0.26), and n ≈ 92–97 per cell gives wide
+  intervals. These are a proxy for, not a measurement of, Claude's behaviour.
+
+## 8. Deviations from the paper's protocol (all deliberate, all logged)
+
+| Paper | This run | Why |
+|---|---|---|
+| Human / expert labels | Synthetic construction labels plus Claude labels, no human review yet | Owner's decision for an overnight first run; audit in §2 |
+| Claude as the downstream model | Local Qwen2.5-3B-Instruct, pure greedy, chunked prefill | No API key; identical settings for every method |
+| Claude tokenizer for token counts | tiktoken cl100k_base | Claude's tokenizer is not public; used only as a proxy |
+| 99% safety target | Primary rule run first; it abstained; pre-declared fallback to 97.5% | Exact test needs ≥ 299 zero-failure deletions, and calibration data could not support 99% |
+| Strict screening rule (screen ∧ vetoes) | Cosine-only screening recall | Vetoes reject 17.8% of safe pairs; τ cannot fix that |
+| Hard vetoes as specified | v2 vetoes, revised on train split only | v1 rejected 36% of safe training pairs |
+
+Other notes:
+- The first e06 run counted multi-sentence injected items as "natural" deletions. This was fixed by
+  matching at segment level and rerunning before any reporting.
+- The e00 run log was accidentally overwritten while testing a refactor. Its numbers are preserved in
+  `results/e00_data_summary.json`, and the refactor was verified to keep exactly the same 228 prompts.
+
+## 9. What this means for the paper
+
+1. The **verification stack** (vetoes + directional NLI + calibrated risk) is the defensible contribution.
+   It turns cosine deletion from 58% precise into ~98–99% precise at the same scale, with an explicit,
+   auditable statistical claim (≥ 95% held-out; 97.5% at calibration).
+2. The **adaptive PCA claim needs rewording.** The 143-sentence crossover is a unit-cost model.
+   Measured crossovers on real hardware are 1,250–2,400 sentences or never, and matching is ~6% of
+   pipeline time. Present PCA as an option for very large inputs with a hardware-measured gate, not as
+   a general speed-up.
+3. The **30% / 20% headline targets are not reachable** by safe sentence deletion on standard QA
+   benchmarks: there isn't that much redundancy. The paper should either target redundancy-heavy
+   inputs (agent transcripts, RAG with overlapping chunks, multi-document QA) or report verified safe
+   deletion as complementary to token-level compressors like LLMLingua-2.
+
+## 10. Next steps
+
+1. Human review of the 430 natural pair labels, the 37 natural end-to-end deletions, and the 150 audited variants.
+2. Negation-scope veto (count- and scope-aware) — design on train, re-test once.
+3. Redundancy-heavy evaluation set (RAG with overlapping retrieved chunks; long agent/chat transcripts).
+4. Re-run downstream quality with Claude once an API budget exists.

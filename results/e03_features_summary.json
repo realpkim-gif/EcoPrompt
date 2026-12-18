@@ -1,0 +1,112 @@
+{
+  "by_type": [
+    {
+      "kind": "natural",
+      "vtype": "natural",
+      "n": 430,
+      "unsafe_rate": 0.893,
+      "cos": 0.8130000233650208,
+      "ent": 0.28200000524520874,
+      "veto_pass": 0.726
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "add_detail",
+      "n": 680,
+      "unsafe_rate": 1.0,
+      "cos": 0.8899999856948853,
+      "ent": 0.017999999225139618,
+      "veto_pass": 0.081
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "compress",
+      "n": 495,
+      "unsafe_rate": 0.0,
+      "cos": 0.9129999876022339,
+      "ent": 0.9480000138282776,
+      "veto_pass": 0.846
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "constraint",
+      "n": 83,
+      "unsafe_rate": 1.0,
+      "cos": 0.9599999785423279,
+      "ent": 0.24199999868869781,
+      "veto_pass": 0.12
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "entity",
+      "n": 217,
+      "unsafe_rate": 1.0,
+      "cos": 0.902999997138977,
+      "ent": 0.3490000069141388,
+      "veto_pass": 0.0
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "filler",
+      "n": 355,
+      "unsafe_rate": 0.0,
+      "cos": 0.9729999899864197,
+      "ent": 0.6069999933242798,
+      "veto_pass": 0.808
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "negation",
+      "n": 1233,
+      "unsafe_rate": 1.0,
+      "cos": 0.8790000081062317,
+      "ent": 0.04399999976158142,
+      "veto_pass": 0.055
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "number",
+      "n": 157,
+      "unsafe_rate": 1.0,
+      "cos": 0.972000002861023,
+      "ent": 0.14399999380111694,
+      "veto_pass": 0.025
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "paraphrase",
+      "n": 1178,
+      "unsafe_rate": 0.0,
+      "cos": 0.9259999990463257,
+      "ent": 0.9539999961853027,
+      "veto_pass": 0.78
+    },
+    {
+      "kind": "synthetic",
+      "vtype": "surface",
+      "n": 356,
+      "unsafe_rate": 0.0,
+      "cos": 0.9810000061988831,
+      "ent": 0.9549999833106995,
+      "veto_pass": 0.986
+    }
+  ],
+  "by_split": [
+    {
+      "split": "calib",
+      "0": 679,
+      "1": 716
+    },
+    {
+      "split": "test",
+      "0": 831,
+      "1": 942
+    },
+    {
+      "split": "train",
+      "0": 920,
+      "1": 1096
+    }
+  ],
+  "n_pairs": 5184
+}
