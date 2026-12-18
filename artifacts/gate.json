@@ -1,0 +1,9 @@
+{
+  "target_device": "cpu_1thread",
+  "k": 64,
+  "h": 4,
+  "margin": 0.1,
+  "shortlist_recall_ok": true,
+  "n_min": 2000,
+  "enabled": true
+}

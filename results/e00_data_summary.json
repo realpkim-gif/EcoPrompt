@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "longbench/train": {
+      "prompts": 193,
+      "eligible_sentences": 28706,
+      "tokens": 719915
+    },
+    "longbench/test": {
+      "prompts": 96,
+      "eligible_sentences": 15477,
+      "tokens": 357568
+    },
+    "longbench/calib": {
+      "prompts": 71,
+      "eligible_sentences": 10535,
+      "tokens": 262677
+    },
+    "squad2/train": {
+      "prompts": 233,
+      "eligible_sentences": 1142,
+      "tokens": 43260
+    },
+    "squad2/calib": {
+      "prompts": 70,
+      "eligible_sentences": 318,
+      "tokens": 10816
+    },
+    "squad2/test": {
+      "prompts": 97,
+      "eligible_sentences": 458,
+      "tokens": 16374
+    },
+    "claude_code/calib": {
+      "prompts": 66,
+      "eligible_sentences": 267,
+      "tokens": 7619
+    },
+    "claude_code/train": {
+      "prompts": 111,
+      "eligible_sentences": 435,
+      "tokens": 14280
+    },
+    "claude_code/test": {
+      "prompts": 51,
+      "eligible_sentences": 205,
+      "tokens": 6789
+    }
+  },
+  "coding_screening": {
+    "raw": 573,
+    "excluded": 345,
+    "kept": 228
+  },
+  "max_context_tokens": 4000
+}

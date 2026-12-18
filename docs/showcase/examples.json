@@ -1,0 +1,26 @@
+[
+  {
+    "example": "example_msmarco",
+    "prompt_id": "msmarco:477396",
+    "tokens_in": 1165,
+    "tokens_out": 858,
+    "exact": 8,
+    "semantic": 5
+  },
+  {
+    "example": "example_multinews",
+    "prompt_id": "multinews:1406",
+    "tokens_in": 771,
+    "tokens_out": 751,
+    "exact": 0,
+    "semantic": 2
+  },
+  {
+    "example": "example_rag_overlap",
+    "prompt_id": "rag_overlap:longbench:multifieldqa_en:322b4b2b074049aac101086797d655a21671ef5a9f366353",
+    "tokens_in": 1857,
+    "tokens_out": 1360,
+    "exact": 11,
+    "semantic": 0
+  }
+]

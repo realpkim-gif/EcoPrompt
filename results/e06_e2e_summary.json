@@ -1,0 +1,260 @@
+{
+  "aggregate": [
+    {
+      "split": "calib",
+      "version": "natural",
+      "method": "learned",
+      "prompts": 207,
+      "tokens_in": 281111,
+      "tokens_out": 279728,
+      "t_total_mean": 0.15647171883633504,
+      "t_total_median": 0.015060800011269748,
+      "token_reduction_pct": 0.49197647904208885
+    },
+    {
+      "split": "calib",
+      "version": "natural",
+      "method": "none",
+      "prompts": 207,
+      "tokens_in": 281111,
+      "tokens_out": 281111,
+      "t_total_mean": 0.001576454590405405,
+      "t_total_median": 0.00014760001795366406,
+      "token_reduction_pct": 0.0
+    },
+    {
+      "split": "calib",
+      "version": "redundant",
+      "method": "learned",
+      "prompts": 192,
+      "tokens_in": 315809,
+      "tokens_out": 302140,
+      "t_total_mean": 0.19688935520692516,
+      "t_total_median": 0.024995599960675463,
+      "token_reduction_pct": 4.328249036601239
+    },
+    {
+      "split": "calib",
+      "version": "redundant",
+      "method": "none",
+      "prompts": 192,
+      "tokens_in": 315809,
+      "tokens_out": 315809,
+      "t_total_mean": 0.001822668230488489,
+      "t_total_median": 0.0002501499839127064,
+      "token_reduction_pct": 0.0
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "adaptive",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 379004,
+      "t_total_mean": 0.16975997253960443,
+      "t_total_median": 0.01730229999520816,
+      "token_reduction_pct": 0.45360109893861633
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "cosine",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 378945,
+      "t_total_mean": 0.11495474262089568,
+      "t_total_median": 0.02531299999100156,
+      "token_reduction_pct": 0.46909760434532544
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "exact",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 379382,
+      "t_total_mean": 0.001468517213533098,
+      "t_total_median": 0.0003166999958921224,
+      "token_reduction_pct": 0.3543184032821056
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "fixed",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 379050,
+      "t_total_mean": 0.11354563934523346,
+      "t_total_median": 0.02514600002905354,
+      "token_reduction_pct": 0.4415190777740663
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "learned",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 379004,
+      "t_total_mean": 0.17336817090251658,
+      "t_total_median": 0.023702850012341514,
+      "token_reduction_pct": 0.45360109893861633
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "learned_pca_forced",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 379004,
+      "t_total_mean": 0.17796625532916,
+      "t_total_median": 0.016825149999931455,
+      "token_reduction_pct": 0.45360109893861633
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 267049,
+      "t_total_mean": 0.26659820204887913,
+      "t_total_median": 0.07199230001424439,
+      "token_reduction_pct": 29.858876739745387
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "llmlingua2@0.9",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 345682,
+      "t_total_mean": 0.2697404499998751,
+      "t_total_median": 0.06399994998355396,
+      "token_reduction_pct": 9.205712169484492
+    },
+    {
+      "split": "test",
+      "version": "natural",
+      "method": "none",
+      "prompts": 244,
+      "tokens_in": 380731,
+      "tokens_out": 380731,
+      "t_total_mean": 0.001161170490734951,
+      "t_total_median": 0.0002455500070936978,
+      "token_reduction_pct": 0.0
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "adaptive",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 407610,
+      "t_total_mean": 0.21555616986743625,
+      "t_total_median": 0.029777999967336655,
+      "token_reduction_pct": 3.7036337047913093
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "cosine",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 406832,
+      "t_total_mean": 0.12466970916942177,
+      "t_total_median": 0.026878900011070073,
+      "token_reduction_pct": 3.8874333490043433
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "exact",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 421558,
+      "t_total_mean": 0.0017591515272819156,
+      "t_total_median": 0.000512500002514571,
+      "token_reduction_pct": 0.4084699033988781
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "fixed",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 408511,
+      "t_total_mean": 0.14667304759889874,
+      "t_total_median": 0.036995000031311065,
+      "token_reduction_pct": 3.4907757620715962
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "learned",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 407610,
+      "t_total_mean": 0.20965135589574452,
+      "t_total_median": 0.03665780002484098,
+      "token_reduction_pct": 3.7036337047913093
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "learned_pca_forced",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 407610,
+      "t_total_mean": 0.22459372707213557,
+      "t_total_median": 0.039725399983581156,
+      "token_reduction_pct": 3.7036337047913093
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "llmlingua2@0.7",
+      "prompts": 229,
+      "tokens_in": 423279,
+      "tokens_out": 296368,
+      "t_total_mean": 0.29798959563186345,
+      "t_total_median": 0.07460120000177994,
+      "token_reduction_pct": 29.98282456724761
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "llmlingua2@0.9",
+      "prompts": 229,
+      "tokens_in": 423279,
+      "tokens_out": 383678,
+      "t_total_mean": 0.30515138646303047,
+      "t_total_median": 0.06632729998091236,
+      "token_reduction_pct": 9.355767708768925
+    },
+    {
+      "split": "test",
+      "version": "redundant",
+      "method": "none",
+      "prompts": 229,
+      "tokens_in": 423287,
+      "tokens_out": 423287,
+      "t_total_mean": 0.001425955894730546,
+      "t_total_median": 0.0004085999680683017,
+      "token_reduction_pct": 0.0
+    }
+  ],
+  "fixed_baseline": {
+    "cos": 0.82,
+    "ent": 0.94
+  },
+  "gate": {
+    "target_device": "cpu_1thread",
+    "k": 64,
+    "h": 4,
+    "margin": 0.1,
+    "shortlist_recall_ok": true,
+    "n_min": 2000,
+    "enabled": true
+  },
+  "llmlingua2_available": true
+}

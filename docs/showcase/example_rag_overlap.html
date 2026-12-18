@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Overlapping RAG chunks (LongBench document)</title><style>body{font:15px/1.55 system-ui,sans-serif;max-width:980px;margin:20px auto;padding:0 18px;color:#1d1d1f;background:#fff}
+h1{font-size:20px;margin:0} .sub{color:#666;font-size:13px;margin-bottom:12px}
+.doc{border:1px solid #ddd;border-radius:10px;padding:14px 18px;white-space:pre-wrap}
+.ex{color:#999;text-decoration:line-through} .del{color:#b3261e;text-decoration:line-through;background:#fdecea}
+.ref{background:#e3f4ea;border-bottom:2px solid #2a7} sup{font-weight:700;font-size:11px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px} td,th{border-top:1px solid #eee;padding:6px;text-align:left;vertical-align:top}
+.stats{display:flex;gap:28px;margin:10px 0} .stats b{font-size:22px;display:block}
+.legend span{margin-right:16px;font-size:13px}</style></head><body>
+<h1>Overlapping RAG chunks (LongBench document)</h1><div class="sub">rag_overlap:longbench:multifieldqa_en:322b4b2b074049aac101086797d655a21671ef5a9f366353 - held-out test data, frozen thresholds</div>
+<div class="stats"><div><b>1,857</b>tokens before</div><div><b>1,360</b>tokens after</div>
+<div><b>&minus;26.8%</b>reduction</div><div><b>11</b>exact duplicates</div><div><b>0</b>verified deletions</div></div>
+<div class="legend"><span class="ex">exact duplicate removed</span><span class="del">verified deletion</span><span class="ref">kept sentence that covers it</span></div>
+<div class="doc">\section*{Dynamical Behaviour of $O$ in Lattice Gases}
+
+The dynamical behaviour of the anisotropic order parameter  $m$ [see Eq.~\eqref{eq:def-m} in the Letter] following a quench to the critical point is well described by
+the Gaussian theory for all the three lattice gas models studied, $i.e.,$ driven lattice gas with either constant (IDLG) or random (RDLG) infinite drive and equilibrium lattice gas (LG). In other words, in the short-time regime, $m \sim t^{1/2}$ [see Eq. \eqref{eq:mt}] and the Binder cumulant $g$ of the lowest transverse mode [defined in Eq. \eqref{eq:binder}] is zero in this regime. The alternative order parameter $O,$ however, distinguishes between the driven (IDLG, RDLG) and the equilibrium (LG) lattice gases. 
+
+In order to understand  this, we first write the phenomenological scaling form for $O$,  analogous to Eq. \eqref{eq:scalingass} in  the Letter,
+
+<span class="ex">The alternative order parameter $O,$ however, distinguishes between the driven (IDLG, RDLG) and the equilibrium (LG) lattice gases. 
+
+</span><span class="ex">In order to understand  this, we first write the phenomenological scaling form for $O$,  analogous to Eq. \eqref{eq:scalingass} in  the Letter,
+</span>\begin{eqnarray}
+O (t, L_{\parallel} ; S_\Delta) = L_{\parallel}^{-\beta/[\nu(1+\Delta)]} \tilde f_O (t/L_{\parallel}^{z/(1+\Delta)} ; S_\Delta).\quad
+\label{eq:Oscalingass}
+\end{eqnarray}
+
+\label{eq:Oscalingass}
+\end{eqnarray}
+We already remarked that, in the LG, this scaling form is not compatible with the prediction $O \sim t^{1/8}  L_{\parallel}^{-1/2}$ of the Gaussian theory.  However, following Ref. \cite{AS2002}, it can be argued that, at short times, the only dependence of $O$ on the system size $L_{\parallel}$ is of the form $O \sim L_\parallel^{-1/2}$ which is very well confirmed by numerical simulations. Accordingly,  the generic behaviour of $O$ can be assumed to be
+\begin{eqnarray}
+
+<span class="ex">Accordingly,  the generic behaviour of $O$ can be assumed to be
+</span>\begin{eqnarray}
+O \sim t^{\alpha} L_\parallel^{-1/2}, \label{eq:O}
+\end{eqnarray}
+where $\alpha$ is a phenomenological exponent to be determined. This, along with Eq. \eqref{eq:Oscalingass}, implies $\tilde f_O(x) \sim x^{\alpha}.$ Comparing the finite-size behaviour in Eq.~\eqref{eq:O} with Eq.~\eqref{eq:Oscalingass} one actually infers,
+
+<span class="ex">where $\alpha$ is a phenomenological exponent to be determined. </span><span class="ex">This, along with Eq. \eqref{eq:Oscalingass}, implies $\tilde f_O(x) \sim x^{\alpha}.$ Comparing the finite-size behaviour in Eq.~\eqref{eq:O} with Eq.~\eqref{eq:Oscalingass} one actually infers,
+</span>\begin{eqnarray}
+\alpha &amp;=&amp; \frac{1+ \Delta -2 \beta/\nu}{2 \, (4- \eta)}. \label{eq:alpha}
+\end{eqnarray}
+This equation, together with the hyperscaling relation $\Delta - 2 \beta/\nu= - \eta$ in two spatial dimensions, shows that the prediction $\alpha = 1/8$ of the Gaussian theory [see Eq. \eqref{eq:Ot}] can be obtained only when $\eta=0,$ which is the case for the IDLG (exactly) and the RDLG (approximately) but not for the LG.
+
+\end{eqnarray}
+<span class="ex">This equation, together with the hyperscaling relation $\Delta - 2 \beta/\nu= - \eta$ in two spatial dimensions, shows that the prediction $\alpha = 1/8$ of the Gaussian theory [see Eq. \eqref{eq:Ot}] can be obtained only when $\eta=0,$ which is the case for the IDLG (exactly) and the RDLG (approximately) but not for the LG. 
+
+</span>On the other hand,  Eq.~\eqref{eq:alpha} predicts $\alpha = 1/10$ upon substituting the values of the critical exponents corresponding to the Ising  universality class (LG). This is consistent with the numerical simulation results presented in the main text, see Fig. \ref{fig:ising}(b) therein.
+
+\begin{figure}[th]
+\vspace*{0.2 cm}
+
+\begin{figure}[th]
+\vspace*{0.2 cm}
+ \centering
+ \includegraphics[width=10 cm]{./compare_binder.pdf}
+
+\caption{Comparison between the temporal evolution of the Binder cumulants $g$ corresponding to the $12^{th}$ transverse mode, $i.e.,$ with $n_\perp =12,$ in the LG (lowest curve), IDLG and RDLG (two upper curves) on a $32 \times 32$ lattice. \label{fig:b}}
+ \label{fig:binder}
+
+<span class="ex">\caption{Comparison between the temporal evolution of the Binder cumulants $g$ corresponding to the $12^{th}$ transverse mode, $i.e.,$ with $n_\perp =12,$ in the LG (lowest curve), IDLG and RDLG (two upper curves) on a $32 \times 32$ lattice. \label{fig:b}}
+</span> \label{fig:binder}
+\end{figure}
+
+
+The emergence of this new value $1/10$ of the exponent $\alpha$ must be traced back to the non-Gaussian nature of higher fluctuating modes in the LG. In fact, even though the lowest mode behaves identically in all the three models we considered,  characterized by the same behaviour of $m$, higher modes show a significant difference in the non-driven case.  
+
+
+To illustrate this, we measured the Binder cumulants of higher modes which is defined  analogously to Eq.~(11), using transverse modes other than the first, i.e., with $\mu=\tilde \sigma(0,2 \pi n_\bot/L_\bot)$ and $n_\bot&gt;1.$
+
+<span class="ex">In fact, even though the lowest mode behaves identically in all the three models we considered,  characterized by the same behaviour of $m$, higher modes show a significant difference in the non-driven case.  
+
+
+</span><span class="ex">To illustrate this, we measured the Binder cumulants of higher modes which is defined  analogously to Eq.~(11), using transverse modes other than the first, i.e., with $\mu=\tilde \sigma(0,2 \pi n_\bot/L_\bot)$ and $n_\bot&gt;1.$  
+</span> Figure \ref{fig:b} compares the same for all the three lattice gases for the mode with $n_\perp =12$ on a $32 \times 32$ lattice. Clearly, the curve corresponding to the LG (lowest, blue) departs from Gaussian behaviour $g=0$ (in practice, $e.g.,$ $|g| \lesssim 0.005,$ corresponding to the shaded gray area) much earlier than it does for the IDLG  or RDLG (two upper curves, red and green respectively).
+
+Accordingly, the different dynamical behaviour of $O$, which involves a sum over all modes, can be attributed to the non-Gaussian nature of the higher modes in the LG. 
+Such a departure is not entirely surprising.
+
+<span class="ex">Accordingly, the different dynamical behaviour of $O$, which involves a sum over all modes, can be attributed to the non-Gaussian nature of the higher modes in the LG. 
+</span><span class="ex">Such a departure is not entirely surprising. </span>In fact, for higher modes, mesoscopic descriptions such as the ones in Eqs. \eqref{eq:L-DLG} or \eqref{eq:g_evol} are not expected to hold, while the anisotropy at the microscopic level could be the mechanism leading to the Gaussianity of higher modes in the driven models.
+
+<b>What is the dynamical behavior of the anisotropic order parameter following a quench to the critical point?</b></div>
+<table><tr><th>#</th><th>Deleted</th><th>Kept (covers it)</th><th>cos</th><th>entail</th><th>risk p</th></tr></table>
+<div class="sub">Deleted only if cos &ge; 0.51, all hard vetoes pass, and risk p &le; &lambda; = 0.105. Token counts: tiktoken cl100k_base.</div>
+</body></html>
