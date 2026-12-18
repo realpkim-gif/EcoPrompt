@@ -13,7 +13,7 @@ labels or the Claude API run).
 | 5 | 20% cost reduction | Cost is proportional to input tokens, so it is bounded by #4. | ❌ in general | Report $ per workload from the E12 Claude token counts. |
 | 6 | Quality is preserved | E07 (local Qwen): EcoPrompt 98.7–107% F1 retention vs LLMLingua-2@0.7 83.4% (LongBench). E09b / E12 for the new set. | ✅ (proxy) ⏳ (Claude) | "Answer quality is statistically indistinguishable from the uncompressed prompt (CI includes 100%) on [Claude results]." |
 | 7 | PCA speeds matching past ~143 sentences | The unit-cost crossover is 143. Measured crossovers: ~1,250 (CPU, one thread), ~2,375 (GPU), none (CPU, all threads). Matching is ~6% of pipeline time. | ❌ as worded | "PCA reduces matching cost only for very large inputs (≥ 1,000–2,400 eligible sentences on our hardware); below that, full matching is faster. The runtime gate must be measured per device." |
-| 8 | EcoPrompt reduces datacenter energy | E10 measured; E13 scenario. | ⚠️ | See §Energy below. Savings exist only when redundancy exceeds the measured break-even. |
+| 8 | EcoPrompt reduces datacenter energy | E10 measured: RAG overlap 11% net saved; MS MARCO / Multi-News ~10% *more* energy (3B answering model, same GPU). E13 scenario: RAG 13% saved, ordinary prompts 1.5% more. Exact dedup alone saves more energy than full EcoPrompt everywhere. | ⚠️ | "EcoPrompt reduces inference energy on highly redundant inputs (≈11–13% on overlapping retrieval chunks); on ordinary prompts its own compute outweighs the saving, so it must be gated. Most of the energy benefit comes from exact deduplication; the verified semantic stage contributes safety-checked token (cost) savings." |
 
 ## Suggested abstract (replace the numbers in [brackets] once E11/E12 are in)
 
@@ -24,11 +24,13 @@ labels or the Claude API run).
 > 97.7%; [human-verified: X%]), against 58% for cosine-only deletion. Answer quality with [Claude Opus 5.5] is
 > retained ([X–Y]%). Savings depend on how redundant the input is: ≈0.5% of tokens on clean benchmark prompts, 6% on
 > web search results and 30% on overlapping retrieval chunks. EcoPrompt's own compute costs energy, so it saves
-> energy only above a measured break-even of [B]% token reduction; we therefore recommend gating it on
-> retrieval-style inputs. An optional PCA branch helps only beyond ~1,000–2,400 sentences on commodity hardware.
+> energy only above a measured break-even (13% token reduction when the answering model is a 3B model on the same
+> GPU, lower for larger models); measured net energy saving is 11% on overlapping retrieval chunks, and we recommend
+> gating the semantic stage on retrieval-style inputs. An optional PCA branch helps only beyond ~1,000–2,400 sentences on commodity hardware.
 
 ## Energy
 
-Measured on a laptop RTX 4060 with Qwen2.5-3B (NVML counter, E10). The datacenter figures are a scenario
-anchored to Google's 0.24 Wh per median Gemini prompt (arXiv:2508.15734), not a measurement. Numbers: see
-RESULTS.md §13.
+Measured on a laptop RTX 4060 with Qwen2.5-3B (NVML counter, E10): break-even 13% token reduction; net +11% saved
+on RAG overlap, about 10% *more* energy on MS MARCO and Multi-News. Datacenter figures (E13) are a scenario
+anchored to Google's 0.24 Wh per median Gemini prompt (arXiv:2508.15734), not a measurement: RAG overlap 13.1%
+saved (5.7–20.4%), MS MARCO 1.4% (−0.1 to 3.0%), ordinary prompts 1.5% more. Details: RESULTS.md §13.

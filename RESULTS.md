@@ -253,6 +253,90 @@ Other notes:
    inputs (agent transcripts, RAG with overlapping chunks, multi-document QA) or report verified safe
    deletion as complementary to token-level compressors like LLMLingua-2.
 
+## 11. High-redundancy held-out set (e09)
+
+The first run's prompts had almost no deletable redundancy, so this set uses workloads where redundancy occurs
+**naturally**; nothing is injected. All thresholds are frozen; nothing is re-tuned.
+
+| Source | Prompts | Mean tokens | What the redundancy is |
+|---|---|---|---|
+| MS MARCO v2.1 (validation) | 200 | 679 | A web query plus its 10 retrieved passages, often several sites stating the same fact |
+| Multi-News (test) | 80 | 1,890 | 2–10 news articles on the same event |
+| RAG overlap (LongBench test) | 60 | 5,468 | The document as 6-sentence retrieval chunks with a 2-sentence overlap |
+
+| Source | Exact only | **EcoPrompt** | LLMLingua-2 @ same budget | LLMLingua-2 @ 0.7 | Semantic deletions | Median time |
+|---|---|---|---|---|---|---|
+| MS MARCO | 4.69% | **6.26%** | 5.86% | 29.6% | 88 | 0.07 s |
+| Multi-News | 0.49% | **0.86%** | 1.04% | 30.8% | 23 | 0.13 s |
+| RAG overlap | 29.40% | **29.50%** | 28.8% | 29.8% | 17 | 0.35 s |
+
+Per-prompt EcoPrompt reduction on MS MARCO: median 4.0%, 90th percentile 14.7%, maximum 49.7%.
+
+Reading:
+- **The 30% target is reached on overlapping retrieval chunks, but by the exact stage.** Verified semantic
+  deletion adds 0.1 pts there.
+- **On search results, the semantic stage adds a third on top of exact deduplication** (4.7% → 6.3%).
+- **Paraphrased multi-source news is redundant but not verifiably so** at the sentence level: outlets restate events
+  with different numbers, quotes and attributions, which the vetoes block by design.
+- **All 128 semantic deletions are in section C of the labelling tool** for human review.
+- **Quality:** e09b (local model) and e12 (Claude API).
+
+## 13. Energy: measured (e10) and datacenter scenario (e13)
+
+**Measured.**
+- Hardware: the GPU's own energy counter (NVML) on a laptop RTX 4060, idle draw 6.15 W.
+- Answering model: Qwen2.5-3B, answering each prompt with exactly 32 output tokens, so only input length differs.
+- EcoPrompt's own GPU energy is measured on the same device.
+- Each value is the median of 3 runs, over 250 prompts: 40 random prompts per source, plus every prompt with a
+  deletion. CPU energy is not visible to NVML, so it is not included.
+
+| 40 random prompts per source | Token reduction | LLM energy saved | EcoPrompt's own energy | **Net** |
+|---|---|---|---|---|
+| MS MARCO | 4.6% | 0.6% | 11% of baseline | **10.5% more** |
+| Multi-News | 0.9% | 0.4% | 10% | **9.8% more** |
+| RAG overlap | 28.7% | 22.7% | 12% | **11.0% saved** |
+
+- **Answering model:** 0.044 J per extra input token, plus a large fixed cost per call. That fixed cost is why a
+  4.6% token cut gives only 0.6% energy on short prompts.
+- **EcoPrompt itself:** 0.0058 J per token, plus about 7 J per call; the median is 14.5 J per prompt.
+- **Break-even** (marginal per-token energy): EcoPrompt must remove more than **13%** of tokens before it saves
+  energy **when the answering model is as small as 3B on the same GPU**. Prefill energy per token grows with model
+  size, so the break-even falls roughly in proportion for larger served models.
+
+![measured](figures/fig_energy_measured.png)
+![break-even](figures/fig_energy_breakeven.png)
+
+**Datacenter scenario. This is not a measurement; every assumption is written on the figure.**
+- Per-prompt energy is 0.24 Wh: the median Gemini text prompt, measured across the whole serving stack (Google,
+  [arXiv:2508.15734](https://arxiv.org/abs/2508.15734)).
+- 25 / 50 / 75% of that energy is assumed to scale with input tokens. This share is not public.
+- EcoPrompt's overhead is the measured laptop value of 0.004 Wh per prompt. Datacenter accelerators would make it
+  smaller, so this is conservative.
+- Volume: 1 billion prompts per day, i.e. 240 MWh/day without EcoPrompt. For scale, all datacenters used about
+  415 TWh in 2024 ([IEA, Energy and AI](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai)).
+
+| Workload | Exact-dedup only (~0 compute) | Full EcoPrompt, net (range) |
+|---|---|---|
+| Benchmark prompts | 0.2% saved | **1.5% more** (1.3–1.6) |
+| Multi-News | 0.2% saved | **1.3% more** |
+| MS MARCO | 2.3% saved | **1.4% saved** (−0.1 to 3.0) |
+| RAG overlap | 14.7% saved | **13.1% saved** (5.7–20.4); ≈ 31 MWh/day per billion prompts |
+
+![scenario](figures/fig_energy_datacenter_scenario.png)
+![net vs redundancy](figures/fig_energy_net_vs_redundancy.png)
+
+**What this means.**
+1. **Energy is saved only where redundancy is high.** Overlapping retrieval chunks save about 11% (measured) and
+   about 13% (scenario). On ordinary prompts EcoPrompt *costs* energy.
+2. **Most of the energy saving comes from the cheap exact-duplicate stage.** At this overhead, the verified
+   semantic stage costs more energy than its extra token savings in every workload measured. Its value is
+   *safety-checked* reduction of API tokens and dollars. It becomes energy-positive only when its overhead drops
+   (batched, server-side) or the answering model is large (high per-token energy).
+3. **Recommendation for the paper and the plugin:**
+   - Always run exact deduplication; it is free.
+   - Gate the semantic stage on input size and likely redundancy (retrieved passages, transcripts).
+   - Never claim energy savings for ordinary prompts.
+
 ## 10. Next steps
 
 1. Human review of the 430 natural pair labels, the 37 natural end-to-end deletions, and the 150 audited variants.

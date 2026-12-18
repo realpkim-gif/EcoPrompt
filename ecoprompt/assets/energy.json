@@ -1,0 +1,4 @@
+{
+  "wh_per_1k_input_tokens": 0.01236081095423982,
+  "source": "measured lower bound: Qwen2.5-3B on NVIDIA GeForce RTX 4060 Laptop GPU (E10, NVML), 0.044 J per input token; larger models use more"
+}

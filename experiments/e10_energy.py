@@ -75,9 +75,9 @@ def main():
     texts = json.loads((D / "texts.json").read_text(encoding="utf-8"))
     eco = R[R.method == "learned"].set_index("prompt_id")
     # stratified sample, then make sure every prompt with a deletion is included (they carry the savings)
-    S = P.groupby("source", group_keys=False).apply(lambda g: g.sample(min(PER_SOURCE, len(g)), random_state=SEED))
+    S = P.groupby("source").sample(n=PER_SOURCE, random_state=SEED).assign(random_sample=True)
     changed = set(eco.index[eco.tokens_out < eco.tokens_in])
-    S = pd.concat([S, P[P.id.isin(changed) & ~P.id.isin(S.id)]])
+    S = pd.concat([S, P[P.id.isin(changed) & ~P.id.isin(S.id)].assign(random_sample=False)])
     log.info("prompts: %d (%d with deletions)", len(S), S.id.isin(changed).sum())
 
     rm = RiskModel.load(ARTIFACTS / "risk_model.json")
@@ -110,12 +110,20 @@ def main():
         e_eco, t_eco, cpu_eco = np.median(np.array(ms), 0)
         n0, e0, t0 = llm_energy(orig, r.source)
         n1, e1, t1 = (n0, e0, t0) if comp == orig else llm_energy(comp, r.source)
-        rows.append({"prompt_id": r.id, "source": r.source, "qwen_tokens_orig": n0, "qwen_tokens_comp": n1,
+        rows.append({"prompt_id": r.id, "source": r.source, "random_sample": r.random_sample, "qwen_tokens_orig": n0, "qwen_tokens_comp": n1,
                      "E_llm_orig_J": e0, "E_llm_comp_J": e1, "t_llm_orig_s": t0, "t_llm_comp_s": t1,
                      "E_eco_J": e_eco, "t_eco_s": t_eco, "cpu_eco_s": cpu_eco,
                      "E_llm_orig_dyn_J": e0 - idle * t0, "E_llm_comp_dyn_J": e1 - idle * t1,
                      "E_eco_dyn_J": e_eco - idle * t_eco})
     E = pd.DataFrame(rows)
+    E.to_csv(Path("results") / "e10_energy_rows.csv", index=False)
+    summarize(E, meter.name, idle)
+
+
+def summarize(E, gpu, idle):
+    """Fits + per-source totals. 'random' = stratified random sample (representative of the workload);
+    'with_deletions' = every prompt where EcoPrompt removed something."""
+    E = E.copy()
     E["saved_J"] = E.E_llm_orig_J - E.E_llm_comp_J
     E["net_J"] = E.saved_J - E.E_eco_J
     E["reduction_pct"] = 100 * (1 - E.qwen_tokens_comp / E.qwen_tokens_orig)
@@ -124,23 +132,29 @@ def main():
     n, e = E.qwen_tokens_orig.values.astype(float), E.E_llm_orig_J.values
     c2, c1, c0 = np.polyfit(n, e, 2)
     b1, b0 = np.polyfit(n, e, 1)
-    eco_per_tok = float(np.polyfit(n, E.E_eco_J.values, 1)[0])
-    summ = {"gpu": meter.name, "idle_W": idle, "decode_tokens": DECODE_TOKENS, "reps": REPS, "n_prompts": len(E),
+    eco_per_tok, eco0 = (float(v) for v in np.polyfit(n, E.E_eco_J.values, 1))
+    summ = {"gpu": gpu, "idle_W": idle, "decode_tokens": DECODE_TOKENS, "reps": REPS, "n_prompts": len(E),
             "llm_fit_quadratic": [c0, c1, c2], "llm_fit_linear_J_per_token": b1, "llm_fit_linear_intercept": b0,
-            "eco_J_per_token": eco_per_tok,
+            "eco_J_per_token": eco_per_tok, "eco_intercept_J": eco0,
             "overhead_ratio_eco_vs_llm_per_token": eco_per_tok / b1,
             "breakeven_reduction_pct": 100 * eco_per_tok / b1,
             "by_source": {}}
-    for src, g in E.groupby("source"):
-        summ["by_source"][src] = {
-            "n": len(g), "token_reduction_pct": float(100 * (1 - g.qwen_tokens_comp.sum() / g.qwen_tokens_orig.sum())),
-            "E_llm_orig_J": float(g.E_llm_orig_J.sum()), "E_llm_comp_J": float(g.E_llm_comp_J.sum()),
-            "E_eco_J": float(g.E_eco_J.sum()), "llm_energy_saved_pct": float(100 * g.saved_J.sum() / g.E_llm_orig_J.sum()),
-            "net_saved_pct": float(100 * g.net_J.sum() / g.E_llm_orig_J.sum())}
+    for subset, EE in (("random", E[E.random_sample]), ("with_deletions", E[E.qwen_tokens_comp < E.qwen_tokens_orig])):
+        for src, g in EE.groupby("source"):
+            summ["by_source"][f"{src}|{subset}"] = {
+                "n": len(g), "token_reduction_pct": float(100 * (1 - g.qwen_tokens_comp.sum() / g.qwen_tokens_orig.sum())),
+                "E_llm_orig_J": float(g.E_llm_orig_J.sum()), "E_llm_comp_J": float(g.E_llm_comp_J.sum()),
+                "E_eco_J": float(g.E_eco_J.sum()),
+                "llm_energy_saved_pct": float(100 * g.saved_J.sum() / g.E_llm_orig_J.sum()),
+                "net_saved_pct": float(100 * g.net_J.sum() / g.E_llm_orig_J.sum())}
     log.info("%s", json.dumps(summ, indent=1))
     save_json(summ, "e10_energy.json")
 
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--summarize":     # recompute summary from saved rows
+        prev = json.loads((Path("results") / "e10_energy.json").read_text())
+        summarize(pd.read_csv(Path("results") / "e10_energy_rows.csv"), prev["gpu"], prev["idle_W"])
+    else:
+        main()

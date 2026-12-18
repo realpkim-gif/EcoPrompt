@@ -4,16 +4,19 @@
 when a sentence it keeps already says the same thing, and it can show you that. No rewriting and no
 paraphrasing. Code, URLs, quotes and your instruction are never touched.
 
-```
-/ecoprompt search_results.md
+Real output on a held-out MS MARCO search result
+([input](../docs/showcase/sample_search_results.txt)):
 
-search_results.md: 7,214 → 6,108 tokens (−15.3%)
-  3 exact duplicates, 41 verified deletions, 2.1 s
-  DELETED  "The Eiffel Tower is 330 metres tall."
-  KEPT     "The tower stands 330 m (1,083 ft) tall."    cos 0.91 · entail 0.97 · risk 0.03
-  ...
-→ written to search_results.eco.md
 ```
+$ ecoprompt compress sample_search_results.txt -o sample_search_results.eco.txt --show
+[ecoprompt] 1158 -> 851 tokens (-26.51%), 8 exact + 5 verified deletions
+  - DELETED: The GDP per capita in The United States is $52,800 while in Canada it is $43,100.
+    KEPT:    The GDP per capita in Canada is $43,100 while in The United States it is $52,800.
+    cos=0.982 entail=0.891 risk=0.0943
+  ...
+```
+
+![before/after](../docs/showcase/img/example_msmarco.png)
 
 ## Install
 
@@ -72,14 +75,20 @@ was retained (see [RESULTS.md](../RESULTS.md)).
 
 EcoPrompt only removes *real* redundancy, so savings depend on the input:
 
-| Input | Typical token reduction |
-|---|---|
-| A single clean document (a paper, an article) | about 0–1% |
-| Web search results, retrieved passages, several sources on one story | see RESULTS.md, E09 |
-| Overlapping RAG chunks | see RESULTS.md, E09 |
+Measured on held-out data:
 
-Running the checks costs compute and energy. Inputs under 300 tokens are skipped because the checks would cost
-more than they save. Change the threshold with the `ECOPROMPT_MIN_TOKENS` environment variable.
+| Input | Token reduction |
+|---|---|
+| Single clean documents and benchmark prompts | 0.45% |
+| Several news articles on one event | 0.9% |
+| Web search results (10 passages) | 6.3% (median 4%, up to 50%) |
+| Overlapping RAG chunks | 29.5% |
+
+**Energy.** Removing exact duplicates is essentially free. The verified semantic checks run two small neural models.
+On a laptop GPU they cost about 14 J per prompt, so they pay for themselves in energy only when a lot is removed,
+as with RAG overlap (11% net energy saved, measured). Their main benefit is fewer billed tokens with a safety
+check. If energy is your goal, use `--mode exact` (or `mode="exact"`) on ordinary inputs. Inputs under 300 tokens
+are skipped; change this with `ECOPROMPT_MIN_TOKENS`.
 
 ## Privacy
 

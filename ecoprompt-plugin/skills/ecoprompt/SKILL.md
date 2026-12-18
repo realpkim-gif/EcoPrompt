@@ -23,6 +23,10 @@ running the checks costs more energy than it saves.
   event, chat/meeting transcripts, logs with repeated messages, generated reports.
 - The user asks to save tokens, cost or energy.
 
+Measured token reduction: ~0.5% on clean documents, ~6% on web search results, ~30% on overlapping RAG
+chunks. If the user's goal is energy rather than billed tokens, prefer `mode="exact"` unless the input is
+retrieval-style: the semantic checks cost energy and only pay off when a lot is removed.
+
 ## When NOT to use
 
 - Source code, JSON/YAML/config, diffs, data tables: precision matters and EcoPrompt protects most of it anyway.

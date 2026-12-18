@@ -1,0 +1,74 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "idle_W": 6.152,
+  "decode_tokens": 32,
+  "reps": 3,
+  "n_prompts": 250,
+  "llm_fit_quadratic": [
+    104.64316174022952,
+    0.028822305831699677,
+    2.348705923762383e-06
+  ],
+  "llm_fit_linear_J_per_token": 0.04449891943526335,
+  "llm_fit_linear_intercept": 91.70828866283145,
+  "eco_J_per_token": 0.005824247448817149,
+  "eco_intercept_J": 6.798283509341093,
+  "overhead_ratio_eco_vs_llm_per_token": 0.13088514334129425,
+  "breakeven_reduction_pct": 13.088514334129426,
+  "by_source": {
+    "msmarco|random": {
+      "n": 40,
+      "token_reduction_pct": 4.645383291913596,
+      "E_llm_orig_J": 4457.396000000001,
+      "E_llm_comp_J": 4430.965,
+      "E_eco_J": 493.116,
+      "llm_energy_saved_pct": 0.5929695274999124,
+      "net_saved_pct": -10.46990215812102
+    },
+    "multinews|random": {
+      "n": 40,
+      "token_reduction_pct": 0.9195374226086517,
+      "E_llm_orig_J": 6656.217000000001,
+      "E_llm_comp_J": 6629.124,
+      "E_eco_J": 681.748,
+      "llm_energy_saved_pct": 0.40703300388193503,
+      "net_saved_pct": -9.835241248895581
+    },
+    "rag_overlap|random": {
+      "n": 40,
+      "token_reduction_pct": 28.747861395624696,
+      "E_llm_orig_J": 12905.765,
+      "E_llm_comp_J": 9971.824999999999,
+      "E_eco_J": 1508.995,
+      "llm_energy_saved_pct": 22.733561319301874,
+      "net_saved_pct": 11.041150989499652
+    },
+    "msmarco|with_deletions": {
+      "n": 121,
+      "token_reduction_pct": 9.143668322825771,
+      "E_llm_orig_J": 16019.193,
+      "E_llm_comp_J": 15652.872,
+      "E_eco_J": 1454.5,
+      "llm_energy_saved_pct": 2.2867631346972352,
+      "net_saved_pct": -6.79297015773516
+    },
+    "multinews|with_deletions": {
+      "n": 27,
+      "token_reduction_pct": 2.3224857252951314,
+      "E_llm_orig_J": 4985.691,
+      "E_llm_comp_J": 4881.251,
+      "E_eco_J": 468.08200000000005,
+      "llm_energy_saved_pct": 2.0947948839990276,
+      "net_saved_pct": -7.29371314828777
+    },
+    "rag_overlap|with_deletions": {
+      "n": 60,
+      "token_reduction_pct": 29.11718896383736,
+      "E_llm_orig_J": 20725.578,
+      "E_llm_comp_J": 16267.46,
+      "E_eco_J": 2404.8109999999992,
+      "llm_energy_saved_pct": 21.51022277882913,
+      "net_saved_pct": 9.907115738822819
+    }
+  }
+}

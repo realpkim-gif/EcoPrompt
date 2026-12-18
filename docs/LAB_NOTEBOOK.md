@@ -32,6 +32,11 @@ test set with natural redundancy, and an energy measurement.
 | 14:28 | Showcase | Before/after renders for 3 public prompts and a CLI demo screenshot (`docs/showcase/img/`). |
 | 14:29 | Plugin | `ecoprompt-plugin/` + `.claude-plugin/marketplace.json`; MCP server round trip passed (3 tools; compress_file 1,158 → 851 tokens). |
 
+| 14:41 | Package install test | `uvx --from "ecoprompt[mcp] @ file://…" ecoprompt compress` in a clean environment: installs and runs (41 s). `claude plugin validate` passes for the plugin and the marketplace. |
+| 15:58 | **E10** done | 250 prompts × 3 repetitions. **Bug found:** pandas 3 `groupby().apply` dropped the `source` column for the 120 randomly sampled prompts. The measurements were unaffected; the source was restored from the prompt id, the sampling code fixed (`groupby().sample`), and the summary recomputed (`e10_energy.py --summarize`). |
+| 16:01 | **E13** figures | Energy is saved only on RAG overlap (11% measured, 13% scenario). On ordinary prompts EcoPrompt costs energy (~10% measured with a 3B answering model, ~1.5% scenario). **Exact-dedup alone beats full EcoPrompt on energy in every workload.** |
+| 16:01 | E09b local quality | Running (1,146 unique texts). |
+
 ### Observations worth keeping
 
 - Paraphrased news (Multi-News) rarely passes the checks. Outlets reword with different numbers, quotes and
@@ -40,5 +45,8 @@ test set with natural redundancy, and an energy measurement.
 - The two showcase deletions in `example_msmarco` are figures restated with the countries' order swapped ("Canada X,
   US Y" vs "US Y, Canada X"). Entailment accepts them and the vetoes see the same numbers, so they are correctly
   deleted.
+- Energy has a large fixed per-call cost: about 92 J for a 3B model generating 32 tokens on this GPU, against
+  0.044 J per input token. So token reduction overstates energy reduction for short prompts: 4.6% fewer tokens
+  gave 0.6% less energy on MS MARCO.
 - RAG chunk overlap is where the 30% target is reached. That is the exact-deduplication stage at work, which any
   pipeline could adopt.

@@ -1,0 +1,123 @@
+{
+  "assumptions": {
+    "E_prompt_Wh": 0.24,
+    "alphas": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "prompts_per_day": 1000000000.0,
+    "ecoprompt_overhead_Wh_per_prompt_measured": 0.004040694444444445,
+    "token_reduction_source": "tiktoken cl100k_base"
+  },
+  "scenarios": [
+    {
+      "workload": "Benchmark prompts (SQuAD/LongBench/code)",
+      "token_reduction_pct": 0.45360109893861633,
+      "baseline_MWh_day": 240.0,
+      "net_saved_MWh_day": [
+        -3.7685337850812752,
+        -3.496373125718105,
+        -3.2242124663549356
+      ],
+      "net_saved_pct": [
+        -1.5702224104505313,
+        -1.4568221357158773,
+        -1.3434218609812232
+      ],
+      "with_ecoprompt_MWh_day": [
+        243.76853378508127,
+        243.4963731257181,
+        243.22421246635494
+      ],
+      "net_saved_GWh_year_mid": -1.2761761908871083,
+      "exact_only_net_saved_pct": [
+        0.0885796008205264,
+        0.1771592016410528,
+        0.2657388024615792
+      ]
+    },
+    {
+      "workload": "Multi-source news (Multi-News)",
+      "token_reduction_pct": 0.8617553884512907,
+      "baseline_MWh_day": 240.0,
+      "net_saved_MWh_day": [
+        -3.5236412113736706,
+        -3.006587978302896,
+        -2.4895347452321217
+      ],
+      "net_saved_pct": [
+        -1.4681838380723629,
+        -1.2527449909595398,
+        -1.0373061438467175
+      ],
+      "with_ecoprompt_MWh_day": [
+        243.52364121137367,
+        243.0065879783029,
+        242.48953474523213
+      ],
+      "net_saved_GWh_year_mid": -1.0974046120805572,
+      "exact_only_net_saved_pct": [
+        0.12119468529063482,
+        0.24238937058126964,
+        0.36358405587190445
+      ]
+    },
+    {
+      "workload": "Web search results (MS MARCO)",
+      "token_reduction_pct": 6.261453204689471,
+      "baseline_MWh_day": 240.0,
+      "net_saved_MWh_day": [
+        -0.28382252163076244,
+        3.47304940118292,
+        7.229921323996604
+      ],
+      "net_saved_pct": [
+        -0.11825938401281769,
+        1.44710391715955,
+        3.0124672183319183
+      ],
+      "with_ecoprompt_MWh_day": [
+        240.28382252163075,
+        236.52695059881708,
+        232.7700786760034
+      ],
+      "net_saved_GWh_year_mid": 1.2676630314317658,
+      "exact_only_net_saved_pct": [
+        1.1729185525357122,
+        2.3458371050714244,
+        3.5187556576071364
+      ]
+    },
+    {
+      "workload": "Overlapping RAG chunks (LongBench)",
+      "token_reduction_pct": 29.50089153725407,
+      "baseline_MWh_day": 240.0,
+      "net_saved_MWh_day": [
+        13.659840477907997,
+        31.360375400260438,
+        49.060910322612884
+      ],
+      "net_saved_pct": [
+        5.691600199128332,
+        13.066823083441848,
+        20.442045967755366
+      ],
+      "with_ecoprompt_MWh_day": [
+        226.340159522092,
+        208.63962459973956,
+        190.93908967738713
+      ],
+      "net_saved_GWh_year_mid": 11.446537021095061,
+      "exact_only_net_saved_pct": [
+        7.34977216270174,
+        14.69954432540348,
+        22.04931648810522
+      ]
+    }
+  ],
+  "plugin_energy_asset": {
+    "wh_per_1k_input_tokens": 0.01236081095423982,
+    "source": "measured lower bound: Qwen2.5-3B on NVIDIA GeForce RTX 4060 Laptop GPU (E10, NVML), 0.044 J per input token; larger models use more"
+  }
+}

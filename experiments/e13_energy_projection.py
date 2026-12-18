@@ -48,14 +48,19 @@ def reductions():
                 red[(r["set"], r["source"], r["version"])] = r["claude_input_reduction_pct"] / 100
     e06 = pd.DataFrame(json.loads((RESULTS / "e06_e2e_summary.json").read_text())["aggregate"])
     e09 = pd.DataFrame(json.loads((RESULTS / "e09_redundant_summary.json").read_text())["aggregate"])
-    out = {}
+    out, exact = {}, {}
+    gx = e06[(e06.split == "test") & (e06.version == "natural") & (e06.method == "exact")].iloc[0]
+    exact["Benchmark prompts\n(SQuAD/LongBench/code)"] = gx.token_reduction_pct / 100
+    for s_, lab in (("multinews", "Multi-source news\n(Multi-News)"), ("msmarco", "Web search results\n(MS MARCO)"),
+                    ("rag_overlap", "Overlapping RAG chunks\n(LongBench)")):
+        exact[lab] = e09[(e09.source == s_) & (e09.method == "exact")].iloc[0].token_reduction_pct / 100
     g = e06[(e06.split == "test") & (e06.version == "natural") & (e06.method == "learned")].iloc[0]
     out["Benchmark prompts\n(SQuAD/LongBench/code)"] = g.token_reduction_pct / 100
     for s, lab in (("multinews", "Multi-source news\n(Multi-News)"), ("msmarco", "Web search results\n(MS MARCO)"),
                    ("rag_overlap", "Overlapping RAG chunks\n(LongBench)")):
         row = e09[(e09.source == s) & (e09.method == "learned")].iloc[0]
         out[lab] = red.get(("e09", s, "natural"), row.token_reduction_pct / 100)
-    return out, src
+    return out, src, exact
 
 
 def main():
@@ -67,7 +72,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     src = list(names)
     x = np.arange(len(src))
-    g = E.groupby("source")[["E_llm_orig_J", "E_llm_comp_J", "E_eco_J"]].mean().loc[src]
+    g = E[E.random_sample].groupby("source")[["E_llm_orig_J", "E_llm_comp_J", "E_eco_J"]].mean().loc[src]
     ax.bar(x - 0.2, g.E_llm_orig_J, 0.38, color=C_BASE, label="Without EcoPrompt (LLM answers original)")
     ax.bar(x + 0.2, g.E_llm_comp_J, 0.38, color=C_ECO, label="With EcoPrompt: LLM on compressed prompt")
     ax.bar(x + 0.2, g.E_eco_J, 0.38, bottom=g.E_llm_comp_J, color=C_LLM, label="  + EcoPrompt's own compute")
@@ -77,7 +82,8 @@ def main():
                 f"{net:.1f}% saved" if net >= 0 else f"{-net:.1f}% more", ha="center", va="bottom", fontsize=9)
     ax.set_xticks(x, [names[s] for s in src])
     ax.set_ylabel("GPU energy per prompt (J)")
-    ax.set_title(f"Measured GPU energy, {S['gpu']}, Qwen2.5-3B (NVML counter, median of {S['reps']})", fontsize=10)
+    ax.set_title(f"Measured GPU energy per prompt (mean of 40 random prompts per source)\n"
+                 f"{S['gpu'].replace('NVIDIA GeForce ', '')}, Qwen2.5-3B, NVML counter, median of {S['reps']} runs", fontsize=9.5)
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     fig.tight_layout()
     fig.savefig(FIGURES / "fig_energy_measured.png", dpi=180)
@@ -92,15 +98,15 @@ def main():
     ax.plot(n, np.polyval(S["llm_fit_quadratic"][::-1], n), color="k", lw=1)
     ax.set_xlabel("Prompt length (tokens)")
     ax.set_ylabel("GPU energy (J)")
-    ax.set_title(f"Break-even: EcoPrompt must remove > {S['breakeven_reduction_pct']:.1f}% of tokens "
-                 f"(3B model, same GPU)", fontsize=10)
+    ax.set_title(f"Break-even (marginal per-token energy): EcoPrompt must remove > "
+                 f"{S['breakeven_reduction_pct']:.1f}% of tokens\nwhen the answering model is 3B on the same GPU", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(FIGURES / "fig_energy_breakeven.png", dpi=180)
     plt.close(fig)
 
     # --- Fig 3: datacenter scenario ---
-    red, red_src = reductions()
+    red, red_src, exact = reductions()
     o_wh = float(E.E_eco_J.median()) / 3600      # measured overhead per prompt (laptop GPU, conservative)
     labs = list(red)
     base = PROMPTS_PER_DAY * E_PROMPT_WH / 1e6   # MWh/day
@@ -111,22 +117,35 @@ def main():
                      "baseline_MWh_day": base, "net_saved_MWh_day": nets, "net_saved_pct": [100 * v / base for v in nets],
                      "with_ecoprompt_MWh_day": [base - v for v in nets],
                      "net_saved_GWh_year_mid": nets[1] * 365 / 1e3})
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    for r, lab in zip(rows, labs):
+        r["exact_only_net_saved_pct"] = [100 * a * exact[lab] for a in ALPHAS]   # exact dedup: ~0 compute
+    fig, ax = plt.subplots(figsize=(8.4, 4.4))
     x = np.arange(len(labs))
-    with_mid = [r["with_ecoprompt_MWh_day"][1] for r in rows]
-    lo = [r["with_ecoprompt_MWh_day"][2] for r in rows]
-    hi = [r["with_ecoprompt_MWh_day"][0] for r in rows]
-    ax.bar(x - 0.2, [base] * len(labs), 0.38, color=C_BASE, label="Without EcoPrompt")
-    ax.bar(x + 0.2, with_mid, 0.38, color=C_ECO, label="With EcoPrompt (net of its own compute)",
-           yerr=[np.subtract(with_mid, lo), np.subtract(hi, with_mid)], capsize=3, ecolor="#333")
+    w = 0.27
+    full_mid = [base - r["net_saved_MWh_day"][1] for r in rows]
+    full_err = [[r["net_saved_MWh_day"][1] - r["net_saved_MWh_day"][0] for r in rows],
+                [r["net_saved_MWh_day"][2] - r["net_saved_MWh_day"][1] for r in rows]]
+    ex_mid = [base * (1 - r["exact_only_net_saved_pct"][1] / 100) for r in rows]
+    ex_err = [[base * (r["exact_only_net_saved_pct"][1] - r["exact_only_net_saved_pct"][0]) / 100 for r in rows],
+              [base * (r["exact_only_net_saved_pct"][2] - r["exact_only_net_saved_pct"][1]) / 100 for r in rows]]
+    ax.bar(x - w, [base] * len(labs), w, color=C_BASE, label="Without EcoPrompt")
+    ax.bar(x, ex_mid, w, color="#8fd3b0", label="Exact-duplicate removal only (~0 extra compute)",
+           yerr=ex_err, capsize=3, ecolor="#333")
+    ax.bar(x + w, full_mid, w, color=C_ECO, label="Full EcoPrompt (net of its own compute)",
+           yerr=full_err, capsize=3, ecolor="#333")
+    def tag(v):
+        return f"{v:.1f}% saved" if v >= 0 else f"{-v:.1f}% more"
     for i, r in enumerate(rows):
-        ax.text(x[i] + 0.2, max(hi[i], with_mid[i]) + 1, f"{r['net_saved_pct'][1]:+.1f}%", ha="center", fontsize=9)
-    ax.set_ylim(min(lo) * 0.6, base * 1.08)
+        ax.text(x[i], ex_mid[i] + ex_err[1][i] + 4, tag(r["exact_only_net_saved_pct"][1]).replace(" ", "\n"),
+                ha="center", fontsize=7, va="bottom")
+        ax.text(x[i] + w, full_mid[i] + full_err[1][i] + 4, tag(r["net_saved_pct"][1]).replace(" ", "\n"),
+                ha="center", fontsize=7, va="bottom")
+    ax.set_ylim(0, base * 1.2)
     ax.set_xticks(x, labs, fontsize=8.5)
     ax.set_ylabel("Electricity per day (MWh)\nfor 1 billion prompts")
     ax.set_title("SCENARIO, not a measurement: 0.24 Wh/prompt (Google 2025); bars = 50% of energy input-driven,\n"
                  "whiskers = 25%-75%; EcoPrompt overhead = measured laptop-GPU energy (conservative)", fontsize=9)
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
     fig.tight_layout()
     fig.savefig(FIGURES / "fig_energy_datacenter_scenario.png", dpi=180)
     plt.close(fig)
@@ -136,9 +155,9 @@ def main():
     s = np.linspace(0, 0.35, 100)
     for a, ls in zip(ALPHAS, (":", "-", "--")):
         ax.plot(100 * s, 100 * (a * s * E_PROMPT_WH - o_wh) / E_PROMPT_WH, ls, color=C_ECO, label=f"input share {a:.0%}")
-    for lab, v in red.items():
+    for i, (lab, v) in enumerate(red.items()):
         ax.axvline(100 * v, color="#bbb", lw=0.8)
-        ax.text(100 * v, 25, lab.split("\n")[0], rotation=90, fontsize=7, va="top", ha="right")
+        ax.text(100 * v + (0.9 if i % 2 else -0.2), 25, lab.split("\n")[0], rotation=90, fontsize=7, va="top", ha="right")
     ax.axhline(0, color="k", lw=0.8)
     ax.set_xlabel("Token reduction achieved by EcoPrompt (%)")
     ax.set_ylabel("Net datacenter energy saved (%)")
