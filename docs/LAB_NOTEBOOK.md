@@ -35,7 +35,9 @@ test set with natural redundancy, and an energy measurement.
 | 14:41 | Package install test | `uvx --from "ecoprompt[mcp] @ file://…" ecoprompt compress` in a clean environment: installs and runs (41 s). `claude plugin validate` passes for the plugin and the marketplace. |
 | 15:58 | **E10** done | 250 prompts × 3 repetitions. **Bug found:** pandas 3 `groupby().apply` dropped the `source` column for the 120 randomly sampled prompts. The measurements were unaffected; the source was restored from the prompt id, the sampling code fixed (`groupby().sample`), and the summary recomputed (`e10_energy.py --summarize`). |
 | 16:01 | **E13** figures | Energy is saved only on RAG overlap (11% measured, 13% scenario). On ordinary prompts EcoPrompt costs energy (~10% measured with a 3B answering model, ~1.5% scenario). **Exact-dedup alone beats full EcoPrompt on energy in every workload.** |
-| 16:01 | E09b local quality | Running (1,146 unique texts). |
+| 16:01 | E09b local quality | Started (1,146 unique texts). |
+| 17:12 | E09b interrupted | The process died at 750/1,146 when the Claude session that launched it ended. Answers are cached every 50 prompts, so 751 were kept. |
+| 17:55 | E09b resumed | Resumed from the cache and finished at 18:28. EcoPrompt quality retention: 105.1% MS MARCO, 100.0% Multi-News, 103.2% RAG overlap. No drop on any source (RESULTS §12). |
 
 ### Observations worth keeping
 

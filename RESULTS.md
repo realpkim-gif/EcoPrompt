@@ -281,6 +281,39 @@ Reading:
 - **All 128 semantic deletions are in section C of the labelling tool** for human review.
 - **Quality:** e09b (local model) and e12 (Claude API).
 
+## 12. Answer quality on the high-redundancy set (e09b, local Qwen2.5-3B)
+
+Same protocol as e07. Every answer comes from Qwen2.5-3B with greedy decoding.
+- MS MARCO and RAG-overlap questions are scored by token F1 against the reference answer.
+- Multi-News summaries are scored by ROUGE-L against the reference summary.
+
+Retention is the score on the compressed prompt divided by the score on the original prompt. The brackets give
+a paired bootstrap 95% CI.
+
+| Source (n) | Method | Tokens removed | Retention [95% CI] |
+|---|---|---|---|
+| MS MARCO (200) | exact only | 4.7% | 102.9% [99.2, 107.1] |
+| | **EcoPrompt** | 6.3% | **105.1% [100.2, 110.9]** |
+| | LLMLingua-2, matched rate | 5.9% | 101.4% [94.6, 109.1] |
+| | LLMLingua-2 @0.7 | 29.6% | 101.5% [94.3, 109.3] |
+| Multi-News (80) | exact only | 0.5% | 99.8% [98.6, 100.9] |
+| | **EcoPrompt** | 0.9% | **100.0% [98.5, 101.4]** |
+| | LLMLingua-2, matched rate | 1.0% | 97.4% [94.5, 99.5] |
+| | LLMLingua-2 @0.7 | 30.8% | 101.1% [97.8, 104.4] |
+| RAG overlap (60) | exact only | 29.4% | 103.2% [88.1, 125.5] |
+| | **EcoPrompt** | 29.5% | **103.2% [88.1, 125.5]** |
+| | LLMLingua-2, matched rate | 28.8% | 96.7% [81.4, 118.5] |
+| | LLMLingua-2 @0.7 | 29.8% | 91.5% [71.7, 115.1] |
+
+**Reading.**
+- EcoPrompt never lowered quality. Every CI includes or exceeds 100%. On MS MARCO the small *gain* is
+  significant: removing repeated passages appears to help a 3B model focus.
+- LLMLingua-2 at the same removal rate is significantly *worse* on Multi-News (CI upper bound 99.5%). On RAG
+  overlap at 0.7 it has the lowest point estimate.
+- At 0.7, LLMLingua-2 holds up on MS MARCO and Multi-News for this small model. The proxy is weak on
+  long-summary tasks, which is a reason to repeat this with a real Claude model (e12).
+- RAG overlap has only 60 prompts, so its CIs are wide. Do not rank methods on it.
+
 ## 13. Energy: measured (e10) and datacenter scenario (e13)
 
 **Measured.**

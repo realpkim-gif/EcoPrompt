@@ -1,0 +1,215 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "rows": [
+    {
+      "source": "msmarco",
+      "method": "exact",
+      "n": 200,
+      "metric": "F1",
+      "q_original": 0.3379416334365304,
+      "q_compressed": 0.34759538867087914,
+      "retention_pct": 102.85663389153318,
+      "retention_ci95": [
+        99.16270203802907,
+        107.07872964076543
+      ],
+      "token_reduction_pct": 4.691674210142849
+    },
+    {
+      "source": "msmarco",
+      "method": "learned",
+      "n": 200,
+      "metric": "F1",
+      "q_original": 0.3379416334365304,
+      "q_compressed": 0.3550355573325337,
+      "retention_pct": 105.05824740271719,
+      "retention_ci95": [
+        100.22917036939667,
+        110.89865167004646
+      ],
+      "token_reduction_pct": 6.261453204689471
+    },
+    {
+      "source": "msmarco",
+      "method": "llmlingua2@0.7",
+      "n": 200,
+      "metric": "F1",
+      "q_original": 0.3379416334365304,
+      "q_compressed": 0.34297539932714244,
+      "retention_pct": 101.48953706574228,
+      "retention_ci95": [
+        94.31973967397995,
+        109.29536551961634
+      ],
+      "token_reduction_pct": 29.612375716630236
+    },
+    {
+      "source": "msmarco",
+      "method": "llmlingua2@matched",
+      "n": 200,
+      "metric": "F1",
+      "q_original": 0.3379416334365304,
+      "q_compressed": 0.34262427242863047,
+      "retention_pct": 101.38563542600014,
+      "retention_ci95": [
+        94.56821380563863,
+        109.10899217235624
+      ],
+      "token_reduction_pct": 5.8566813120496946
+    },
+    {
+      "source": "msmarco",
+      "method": "none",
+      "n": 200,
+      "metric": "F1",
+      "q_original": 0.3379416334365304,
+      "q_compressed": 0.3379416334365304,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "token_reduction_pct": 0.0
+    },
+    {
+      "source": "multinews",
+      "method": "exact",
+      "n": 80,
+      "metric": "rougeL",
+      "q_original": 0.1890787454330006,
+      "q_compressed": 0.18874725764160669,
+      "retention_pct": 99.82468267883057,
+      "retention_ci95": [
+        98.64040356294639,
+        100.89045420299306
+      ],
+      "token_reduction_pct": 0.4847787411625393
+    },
+    {
+      "source": "multinews",
+      "method": "learned",
+      "n": 80,
+      "metric": "rougeL",
+      "q_original": 0.1890787454330006,
+      "q_compressed": 0.1890399136841569,
+      "retention_pct": 99.97946265787051,
+      "retention_ci95": [
+        98.48319510246588,
+        101.4317604493659
+      ],
+      "token_reduction_pct": 0.8617553884512907
+    },
+    {
+      "source": "multinews",
+      "method": "llmlingua2@0.7",
+      "n": 80,
+      "metric": "rougeL",
+      "q_original": 0.1890787454330006,
+      "q_compressed": 0.1911868683594812,
+      "retention_pct": 101.11494442257532,
+      "retention_ci95": [
+        97.8217909290464,
+        104.37706809163383
+      ],
+      "token_reduction_pct": 30.76658531907436
+    },
+    {
+      "source": "multinews",
+      "method": "llmlingua2@matched",
+      "n": 80,
+      "metric": "rougeL",
+      "q_original": 0.1890787454330006,
+      "q_compressed": 0.1841458618702289,
+      "retention_pct": 97.39109567737235,
+      "retention_ci95": [
+        94.49882786288856,
+        99.53983091753726
+      ],
+      "token_reduction_pct": 1.0409846365482145
+    },
+    {
+      "source": "multinews",
+      "method": "none",
+      "n": 80,
+      "metric": "rougeL",
+      "q_original": 0.1890787454330006,
+      "q_compressed": 0.1890787454330006,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "token_reduction_pct": 0.0
+    },
+    {
+      "source": "rag_overlap",
+      "method": "exact",
+      "n": 60,
+      "metric": "F1",
+      "q_original": 0.21914379139379137,
+      "q_compressed": 0.2261633732484116,
+      "retention_pct": 103.20318536517712,
+      "retention_ci95": [
+        88.05479347413132,
+        125.46924477273024
+      ],
+      "token_reduction_pct": 29.39908865080696
+    },
+    {
+      "source": "rag_overlap",
+      "method": "learned",
+      "n": 60,
+      "metric": "F1",
+      "q_original": 0.21914379139379137,
+      "q_compressed": 0.2261633732484116,
+      "retention_pct": 103.20318536517712,
+      "retention_ci95": [
+        88.05479347413132,
+        125.46924477273024
+      ],
+      "token_reduction_pct": 29.50089153725407
+    },
+    {
+      "source": "rag_overlap",
+      "method": "llmlingua2@0.7",
+      "n": 60,
+      "metric": "F1",
+      "q_original": 0.21914379139379137,
+      "q_compressed": 0.20056688773794037,
+      "retention_pct": 91.52296145936931,
+      "retention_ci95": [
+        71.67578783649267,
+        115.06124708661159
+      ],
+      "token_reduction_pct": 29.757532346800375
+    },
+    {
+      "source": "rag_overlap",
+      "method": "llmlingua2@matched",
+      "n": 60,
+      "metric": "F1",
+      "q_original": 0.21914379139379137,
+      "q_compressed": 0.2119343931327391,
+      "retention_pct": 96.71019734796077,
+      "retention_ci95": [
+        81.43930048879216,
+        118.4572109768592
+      ],
+      "token_reduction_pct": 28.81509364951156
+    },
+    {
+      "source": "rag_overlap",
+      "method": "none",
+      "n": 60,
+      "metric": "F1",
+      "q_original": 0.21914379139379137,
+      "q_compressed": 0.21914379139379137,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "token_reduction_pct": 0.0
+    }
+  ]
+}
