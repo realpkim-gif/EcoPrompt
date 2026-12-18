@@ -6,7 +6,19 @@ score all agree that the deleted sentence adds nothing. An optional PCA branch a
 candidate matching only where it is measured to help.
 
 **Results and their caveats are in [RESULTS.md](RESULTS.md); full tables in
-[results/tables.md](results/tables.md); figures in [figures/](figures/).**
+[results/tables.md](results/tables.md); figures in [figures/](figures/). Worked examples with screenshots:
+[docs/showcase/](docs/showcase/). Lab notebook: [docs/LAB_NOTEBOOK.md](docs/LAB_NOTEBOOK.md).**
+
+## Use it in Claude Code (plugin)
+
+```
+/plugin marketplace add realpkim-gif/EcoPrompt
+/plugin install ecoprompt@ecoprompt
+```
+
+Then `/ecoprompt <file>` or `/ecoprompt-gain`. See [ecoprompt-plugin/README.md](ecoprompt-plugin/README.md).
+Without Claude Code: `pip install "ecoprompt @ git+https://github.com/realpkim-gif/EcoPrompt"`, then
+`ecoprompt compress FILE --show`.
 
 ## Layout
 
@@ -22,6 +34,12 @@ ecoprompt/            the method (importable package)
   calibration.py      exact binomial threshold selection, Brier score, reliability
   pipeline.py         end-to-end compressor with the runtime gate
   tokens.py           token counting (tiktoken cl100k_base proxy)
+  api.py / cli.py     public API and `ecoprompt` command
+  mcp_server.py       MCP server used by the Claude Code plugin
+  assets/             frozen risk model + measured energy constant shipped with the package
+ecoprompt-plugin/     Claude Code plugin (skill, /ecoprompt commands, MCP config)
+tools/                label_tool.py (blind human labelling), make_showcase.py (examples + screenshots)
+docs/                 showcase and lab notebook
 experiments/          one script per experiment, run in order (logs/ and results/ are written)
 tests/                unit tests for the paper's math (python -m pytest -q)
 artifacts/            frozen artifacts: risk_model.json, gate.json, pca_k64.pt
@@ -42,6 +60,13 @@ python experiments/e05_pca_benchmark.py    # PCA variance, shortlist recall, lat
 python experiments/e06_end_to_end.py       # compress held-out prompts with every method + LLMLingua-2
 python experiments/e07_quality.py          # downstream QA quality (local Qwen2.5-3B proxy)
 python experiments/e08_report.py           # figures + results/tables.md
+python experiments/e09_redundant_set.py    # high-redundancy held-out set (MS MARCO, Multi-News, RAG overlap)
+python experiments/e09b_quality_local.py   # its downstream quality with the local model
+python experiments/e10_energy.py           # measured GPU energy with / without EcoPrompt (NVML)
+python experiments/e12_claude_quality.py run   # quality + exact token counts with the Claude API (needs credentials)
+python experiments/e13_energy_projection.py    # energy figures + datacenter scenario
+python tools/label_tool.py build           # human labelling page -> data/private/labeling/label.html
+python tools/label_tool.py score labels_*.json   # human-label precision + agreement -> results/e11_human_labels.json
 ```
 
 Natural candidate pairs were labeled by Claude (`label_source = claude`) and are **not yet

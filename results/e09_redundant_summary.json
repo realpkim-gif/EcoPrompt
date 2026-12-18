@@ -1,0 +1,207 @@
+{
+  "n": {
+    "msmarco": 200,
+    "multinews": 80,
+    "rag_overlap": 60
+  },
+  "aggregate": [
+    {
+      "source": "msmarco",
+      "method": "exact",
+      "prompts": 200,
+      "tokens_in": 135879,
+      "tokens_out": 129504,
+      "t_mean": 0.0007486700033769012,
+      "semantic": 0.0,
+      "exact": 304.0,
+      "token_reduction_pct": 4.691674210142849
+    },
+    {
+      "source": "msmarco",
+      "method": "learned",
+      "prompts": 200,
+      "tokens_in": 135879,
+      "tokens_out": 127371,
+      "t_mean": 0.09403945449827006,
+      "semantic": 88.0,
+      "exact": 304.0,
+      "token_reduction_pct": 6.261453204689471
+    },
+    {
+      "source": "msmarco",
+      "method": "llmlingua2@0.7",
+      "prompts": 200,
+      "tokens_in": 135879,
+      "tokens_out": 95642,
+      "t_mean": 0.11502348150243051,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 29.612375716630236
+    },
+    {
+      "source": "msmarco",
+      "method": "llmlingua2@matched",
+      "prompts": 200,
+      "tokens_in": 135879,
+      "tokens_out": 127921,
+      "t_mean": 0.069413064502005,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 5.8566813120496946
+    },
+    {
+      "source": "msmarco",
+      "method": "none",
+      "prompts": 200,
+      "tokens_in": 135879,
+      "tokens_out": 135879,
+      "t_mean": 0.0006077099990216084,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 0.0
+    },
+    {
+      "source": "multinews",
+      "method": "exact",
+      "prompts": 80,
+      "tokens_in": 151203,
+      "tokens_out": 150470,
+      "t_mean": 0.0018477499987056944,
+      "semantic": 0.0,
+      "exact": 46.0,
+      "token_reduction_pct": 0.4847787411625393
+    },
+    {
+      "source": "multinews",
+      "method": "learned",
+      "prompts": 80,
+      "tokens_in": 151203,
+      "tokens_out": 149900,
+      "t_mean": 0.14802880999923218,
+      "semantic": 23.0,
+      "exact": 46.0,
+      "token_reduction_pct": 0.8617553884512907
+    },
+    {
+      "source": "multinews",
+      "method": "llmlingua2@0.7",
+      "prompts": 80,
+      "tokens_in": 151203,
+      "tokens_out": 104683,
+      "t_mean": 0.30729661374934947,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 30.76658531907436
+    },
+    {
+      "source": "multinews",
+      "method": "llmlingua2@matched",
+      "prompts": 80,
+      "tokens_in": 151203,
+      "tokens_out": 149629,
+      "t_mean": 0.10902887750125956,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 1.0409846365482145
+    },
+    {
+      "source": "multinews",
+      "method": "none",
+      "prompts": 80,
+      "tokens_in": 151203,
+      "tokens_out": 151203,
+      "t_mean": 0.0015427662467118353,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 0.0
+    },
+    {
+      "source": "rag_overlap",
+      "method": "exact",
+      "prompts": 60,
+      "tokens_in": 328085,
+      "tokens_out": 231631,
+      "t_mean": 0.00510081666870974,
+      "semantic": 0.0,
+      "exact": 4676.0,
+      "token_reduction_pct": 29.39908865080696
+    },
+    {
+      "source": "rag_overlap",
+      "method": "learned",
+      "prompts": 60,
+      "tokens_in": 328085,
+      "tokens_out": 231297,
+      "t_mean": 0.39771155832374155,
+      "semantic": 17.0,
+      "exact": 4676.0,
+      "token_reduction_pct": 29.50089153725407
+    },
+    {
+      "source": "rag_overlap",
+      "method": "llmlingua2@0.7",
+      "prompts": 60,
+      "tokens_in": 328085,
+      "tokens_out": 230455,
+      "t_mean": 0.7827737666618001,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 29.757532346800375
+    },
+    {
+      "source": "rag_overlap",
+      "method": "llmlingua2@matched",
+      "prompts": 60,
+      "tokens_in": 328085,
+      "tokens_out": 233547,
+      "t_mean": 0.8244518450034471,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 28.81509364951156
+    },
+    {
+      "source": "rag_overlap",
+      "method": "none",
+      "prompts": 60,
+      "tokens_in": 328085,
+      "tokens_out": 328085,
+      "t_mean": 0.004046153328575505,
+      "semantic": 0.0,
+      "exact": 0.0,
+      "token_reduction_pct": 0.0
+    }
+  ],
+  "per_prompt_reduction": [
+    {
+      "source": "msmarco",
+      "count": 200.0,
+      "mean": 6.02,
+      "std": 7.52,
+      "min": 0.0,
+      "50%": 4.03,
+      "90%": 14.71,
+      "max": 49.74
+    },
+    {
+      "source": "multinews",
+      "count": 80.0,
+      "mean": 0.95,
+      "std": 2.12,
+      "min": 0.0,
+      "50%": 0.0,
+      "90%": 2.92,
+      "max": 10.82
+    },
+    {
+      "source": "rag_overlap",
+      "count": 60.0,
+      "mean": 29.54,
+      "std": 3.85,
+      "min": 12.18,
+      "50%": 30.45,
+      "90%": 32.9,
+      "max": 37.19
+    }
+  ],
+  "semantic_deletions": 128
+}

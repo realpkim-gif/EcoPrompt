@@ -10,8 +10,9 @@ FIGURES = ROOT / "figures"
 LOGS = ROOT / "logs"
 ARTIFACTS = ROOT / "artifacts"  # frozen model artifacts (risk weights, PCA basis, gate)
 
-for _p in (DATA, PRIVATE, RESULTS, FIGURES, LOGS, ARTIFACTS):
-    _p.mkdir(parents=True, exist_ok=True)
+if (ROOT / "experiments").is_dir():      # research checkout only; an installed package creates nothing
+    for _p in (DATA, PRIVATE, RESULTS, FIGURES, LOGS, ARTIFACTS):
+        _p.mkdir(parents=True, exist_ok=True)
 
 SEED = 42
 
