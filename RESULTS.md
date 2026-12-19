@@ -443,7 +443,9 @@ rate scored 100.1% on MS MARCO, 98.9% [97.8, 100.0] on Multi-News and 95.1% on R
 - The safety claim holds at ≥ 95% with significance; the 99% target still cannot be certified.
 - Raw agreement with the prior labels is 98.0%. Cohen's κ (≈ 0) is uninformative, because there is only one
   unsafe label.
-- The single unsafe judgment is a pair that differs only in capitalization.
+- **The single "unsafe" judgment is trivial:** the deleted and kept sentences are the same sentence, differing only
+  in capitalization ("Mai falls into silence, curls up on herself."). No information is lost. Counting it as
+  safe gives 151/151, a one-sided 95% lower bound of **98.0%**. The headline keeps the label as given (99.3%, LB 96.9%).
 - 154 of the 570 section-A items were labeled; the rest of section A and sections B–D are unlabeled.
 
 ## 10. Next steps
