@@ -1,0 +1,87 @@
+# EcoPrompt: project status
+
+*Last updated Dec 19, 2026. Read this first when picking the project up on another machine.*
+
+## What we are building
+
+EcoPrompt shortens LLM prompts by deleting sentences that repeat something already in the prompt, and it only
+deletes when it can show the deletion is safe. Pipeline:
+
+1. **Cleanup + exact deduplication.** Remove sentences that appear twice word for word (no neural model).
+2. **Sentence embeddings (MPNet) + cosine matching.** Find each sentence's closest earlier sentence. This step is
+   for speed: it filters out obvious non-duplicates so the expensive check runs only ~7 times per prompt.
+3. **Hard vetoes.** Block deletions that change numbers, negation, names, units or constraints.
+4. **NLI entailment model.** The actual safety check: does the kept sentence already imply the candidate?
+5. **Logistic regression.** Combines cosine, entailment and length into one calibrated risk; delete if p ≤ 0.105.
+   It was fitted once, offline, and costs 0.16% of the time.
+
+The goal is safe token (API cost) reduction. Energy saving is a conditional side benefit (see below).
+
+## Main results so far (details in [RESULTS.md](RESULTS.md))
+
+| Question | Answer |
+|---|---|
+| Are deletions safe? | 98.8% on 572 held-out deletions (lower bound 97.7%). Human labels: 150/151 safe; the one "unsafe" pair differs only in capitalization. 99% could not be certified; ≥ 95% is. |
+| Does answer quality hold? | With Claude Opus 5.5: yes on 6 of 7 sets (retention 99.7–103%). Overlapping RAG chunks fell 6.6%, the same as exact deduplication alone. |
+| How many tokens / how much money? | Tracks redundancy: ~0.5% on clean prompts, 6% on search results, 29% on overlapping RAG chunks (Claude cost −27.6%). |
+| Energy? | Measured end to end on 533 prompts: exact dedup alone saves 26% of total energy, full EcoPrompt 17%. Long redundant prompts save a lot (RAG chunks +61%); 300–3,000-token prompts cost 4–10% more; short prompts ±0.1%. |
+| Is the logistic model needed? | Not for accuracy or speed. It matches a fixed threshold rule on 97.1% of decisions. Kept for its calibrated risk score. |
+| Is cosine needed? | Yes, for speed: without it NLI would need ~13,000 calls per prompt instead of ~7. |
+
+## Latest work (Dec 18–19): can we drop the NLI transformer?
+
+- **Safety (E14):** without NLI, unsafe held-out deletions rise from 7 to 46 (precision 98.8% → 93.3%).
+  The ≥ 95% claim fails.
+- **Energy (E14b, fully measured):** removing NLI saves 4.5 J per prompt (95% CI 2.7–6.5), only 1.4% of total.
+- **Verdict:** NLI stays. The "eco" option is exact deduplication (`--mode exact`), which saves the most energy and
+  deletes nothing unsafe. The no-NLI variant is kept only as an ablation (`Policy(kind="learned_noent")`).
+- **Runtime breakdown (E15):** embeddings 66.5%, NLI 25.4%, cosine 6.8%, cleanup 1.1%, logistic regression 0.16%.
+- Paper updated: Figure I (measured energy), Figure R / Table R (runtime), NLI ablation, citation [22]
+  (Matryoshka embeddings: shorter embeddings lose meaning).
+
+## Where things are
+
+| Item | Location |
+|---|---|
+| Method code | `ecoprompt/` |
+| Experiments (run in order) | `experiments/e00`–`e15` |
+| Results + caveats | `RESULTS.md`, `results/*.json`, `figures/` |
+| Day-by-day log | `docs/LAB_NOTEBOOK.md` |
+| Claims vs evidence | `paper/claims_revised.md` |
+| Final paper (LaTeX + PDF) | `paper/final/EcoPrompt_Final.tex`, `.pdf` |
+| Claude Code plugin | `ecoprompt-plugin/` |
+
+## Setting up on a new laptop
+
+```powershell
+git clone https://github.com/realpkim-gif/EcoPrompt.git
+cd EcoPrompt
+git switch -c <your-new-branch>
+conda create -n EcoPrompt python=3.12 -y
+conda activate EcoPrompt
+pip install -r requirements.txt
+pip install -e .
+python -m pytest -q
+```
+
+**Not in git (on purpose); copy these from the old laptop if you need them:**
+
+| Folder | Size | Needed for | Without it |
+|---|---|---|---|
+| `data_cache/` | ~340 MB | rerunning experiments, scored pairs, Claude results | Rebuild with e00–e03 (hours of GPU time; e02 needs Qwen2.5-3B). Rerunning E12 costs ~$19. |
+| `data/private/` | small | human labels (`labels_PK.json`), private Claude Code prompts | Label scoring (E11) cannot be redone |
+| API credential | — | E12 only | `ant auth login` or set `ANTHROPIC_API_KEY` yourself. Never commit a key. |
+
+Using the plugin or `ecoprompt compress FILE` needs none of the above: the frozen models ship in
+`ecoprompt/assets/` and `artifacts/`.
+
+Building the paper PDF needs a LaTeX engine (we used `tectonic`): run it from `paper/final/`.
+
+## Next steps
+
+1. Gate the semantic stage by prompt length and redundancy, so ordinary prompts pay only for exact deduplication.
+2. Try a smaller sentence encoder (it is 67% of EcoPrompt's time) and re-run the safety test.
+3. Scope-aware negation veto.
+4. Energy with a larger answering model or datacenter counters.
+5. More human annotators.
+6. Paper placeholders still to fill: team leader, video link, Edward's school.

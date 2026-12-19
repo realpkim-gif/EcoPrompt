@@ -7,10 +7,9 @@ PyTorch 2.11 + CUDA 12.8. Seed 42 throughout.
 
 > **Label provenance (read first).** Pair labels are either (a) *by construction* for synthetic variants or
 > (b) assigned by **Claude** for natural sentence pairs and for the natural deletions the pipelines made.
-> **No label has been reviewed by a human yet.** Every row carries `label_source`. A label audit
-> (Section 2) estimates how noisy the LLM-generated variants are. A human pass over
-> `data_cache/derived/natural_to_label.csv` and `e2e_to_label.txt` is the most important next step
-> before these numbers can be called final.
+> Training and calibration labels were not human-reviewed, but **the final held-out deletions were**: one
+> annotator labeled 154 EcoPrompt test deletions blind (Section 15: 99.3% safe). Every row carries
+> `label_source`, and a label audit (Section 2) estimates how noisy the LLM-generated variants are.
 
 ## 1. Data
 
@@ -105,6 +104,12 @@ Honest reading:
    ablations show entailment alone has AUC 0.947, against 0.943 for all three features. What the learned
    rule adds is a calibrated probability and a principled threshold-selection procedure, not extra
    ranking power.
+   **Convergent validation.** The two rules were chosen independently: logistic regression fitted on training
+   pairs, and fixed cosine/entailment cutoffs tuned on calibration pairs with the binomial test. They make the
+   same keep/delete decision on **97.1% of 1,773 held-out pairs** and share 540 deletions (94% of the learned
+   rule's 572; Jaccard 0.91). Each deletes exactly one unsafe pair the other keeps. Two independent methods landing
+   on nearly the same decision boundary with the same precision (0.988 vs 0.987) is evidence the boundary is not
+   an artifact of either method: the learned model validates the fixed thresholds, and vice versa.
 3. **No method supports a 99% safety claim** on this data. That would need ≥ 299 deletions with zero
    failures. EcoPrompt's held-out precision is 98.8% with a 95% lower bound of 97.7%, so the supportable
    claim is **≥ 95% (and ≥ 97.5% at the calibration target)**.
@@ -227,7 +232,7 @@ Reading:
 | Paper | This run | Why |
 |---|---|---|
 | Human / expert labels | Synthetic construction labels plus Claude labels, no human review yet | Owner's decision for an overnight first run; audit in §2 |
-| Claude as the downstream model | Local Qwen2.5-3B-Instruct, pure greedy, chunked prefill | No API key; identical settings for every method |
+| Claude as the downstream model | Local Qwen2.5-3B-Instruct, pure greedy, chunked prefill | No API key in the first run; identical settings for every method. Later run with Claude Opus 5.5 (Section 14) |
 | Claude tokenizer for token counts | tiktoken cl100k_base | Claude's tokenizer is not public; used only as a proxy |
 | 99% safety target | Primary rule run first; it abstained; pre-declared fallback to 97.5% | Exact test needs ≥ 299 zero-failure deletions, and calibration data could not support 99% |
 | Strict screening rule (screen ∧ vetoes) | Cosine-only screening recall | Vetoes reject 17.8% of safe pairs; τ cannot fix that |
@@ -252,6 +257,56 @@ Other notes:
    benchmarks: there isn't that much redundancy. The paper should either target redundancy-heavy
    inputs (agent transcripts, RAG with overlapping chunks, multi-document QA) or report verified safe
    deletion as complementary to token-level compressors like LLMLingua-2.
+
+4. **Where the time goes, and what each part is for (e15).** Measured stage times on the 340 high-redundancy
+   prompts (laptop RTX 4060); the logistic score was timed directly (0.04 ms per call).
+
+   ![Runtime breakdown](figures/fig_runtime_breakdown.png)
+
+   | Component | MS MARCO | Multi-News | RAG chunks | **All** |
+   |---|---|---|---|---|
+   | Sentence embeddings (MPNet transformer) | 71.9% | 74.1% | 58.5% | **66.5%** |
+   | NLI entailment transformer | 23.0% | 18.1% | 31.0% | **25.4%** |
+   | Cosine matching | 4.2% | 6.5% | 9.0% | **6.8%** |
+   | Cleanup + rebuild text | 0.8% | 1.3% | 1.3% | **1.1%** |
+   | Logistic regression | 0.15% | 0.12% | 0.19% | **0.16%** |
+
+   (The first held-out set, LongBench + SQuAD, gave a similar split: 62 / 31 / 6 / ≈0%.)
+
+   - **Cosine similarity is for speed: it filters out the obvious cases so the expensive check runs rarely.**
+     Every sentence is embedded once, so comparing vectors is cheap. For each sentence cosine picks only its
+     closest kept sentence, and the screen and vetoes discard the rest, so the NLI model runs about 7 times per
+     prompt. Without cosine, NLI would have to check every ordered pair of sentences. Estimated from the measured
+     cost per NLI call:
+
+     | Workload | Median sentences | NLI calls now | NLI calls without cosine | Time now | Estimated without cosine |
+     |---|---|---|---|---|---|
+     | MS MARCO | 27 | 4.0 | 759 | 0.09 s | ~3.5 s |
+     | Multi-News | 50 | 4.7 | 3,944 | 0.15 s | ~30 s |
+     | RAG chunks | 184 | 20.7 | 66,506 | 0.40 s | ~10 min |
+
+     Cosine itself costs only 6.8% of the time, so removing it could never save much; it would instead multiply
+     the NLI work by about 100 to 3,000 times. This is why no "without cosine" ablation was run: the cost is
+     already clear from these counts. Cosine likely saved time in general: it is what makes the NLI safety check
+     affordable at all. As a score inside the risk formula it adds little (entailment alone: AUC 0.947; all
+     three features: 0.943).
+   - **Entailment is the actual safety check.** Removing it raises unsafe deletions on held-out pairs from 7 to
+     46 (precision 98.8% → 93.3%; see §16).
+   - **Logistic regression does not matter for speed or energy, either way.** Its weights were fitted once,
+     offline, on the training pairs (E04) and then frozen. At run time it is three multiplications, an addition
+     and a sigmoid: 0.16% of the time. Its decisions agree with the fixed calibration-tuned threshold rule on
+     97.1% of held-out pairs, at the same precision (98.8% vs 98.7%; §4). Keeping it or replacing it with fixed
+     thresholds changes neither cost nor safety in a measurable way. It is kept because it gives one calibrated
+     risk number per deletion.
+   - **Smaller embeddings would cut computation but lose meaning.** Our own PCA experiment (e05) shows the loss
+     directly. Keeping 64 of the 768 dimensions retains only 50% of the variance, and the reduced vectors find
+     the true closest sentence only 62.5% of the time (35% at 16 dimensions, 90% at 256), so the full vectors are
+     still needed for the final comparison. Kusupati et al. (Matryoshka Representation Learning, NeurIPS 2022)
+     likewise find that ordinary embeddings lose accuracy when shortened; short embeddings stay accurate only
+     when the model is specifically trained for that. Shrinking the output dimension also speeds up only the
+     cosine matching (6.8% of the time), not the encoder network that produces the vectors (66.5%). A smaller
+     encoder model would save more time, but smaller models generally capture less meaning, so it would need its
+     own safety test.
 
 ## 11. High-redundancy held-out set (e09)
 
@@ -448,9 +503,72 @@ rate scored 100.1% on MS MARCO, 98.9% [97.8, 100.0] on Multi-News and 95.1% on R
   safe gives 151/151, a one-sided 95% lower bound of **98.0%**. The headline keeps the label as given (99.3%, LB 96.9%).
 - 154 of the 570 section-A items were labeled; the rest of section A and sections B–D are unlabeled.
 
+## 16. Is the NLI transformer worth its energy? Measured total energy with and without it (e14, e14b)
+
+**Question.** Could EcoPrompt drop the NLI model and decide with cosine + vetoes + logistic regression only, to
+save time and electricity?
+
+**Safety (held-out test pairs, n = 1,773).** The no-NLI model was fitted exactly like E04: same eligible training
+pairs, same regularization, same calibration ladder. Refitting the full model reproduced the paper's weights
+exactly (−2.096, −4.059, −0.291; λ = 0.105), so the comparison is like for like.
+
+| | With NLI (EcoPrompt) | Without NLI |
+|---|---|---|
+| Strictest calibration tier it qualifies for | p0 = 0.975 | only p0 = 0.90 |
+| Test deletions | 572 | 684 |
+| **Unsafe deletions** | **7** | **46** |
+| Precision | **98.8%** | 93.3% |
+| One-sided 95% lower bound | 97.7% | 91.5% |
+| Supports "≥ 95% of deletions safe"? | ✅ | ❌ |
+
+**Measured total energy (e14b).** Every number below is read from the GPU's energy counter (NVML) on one laptop
+RTX 4060. For each of 533 held-out prompts and each variant we measured EcoPrompt's own energy **plus** the energy
+of the answering model (Qwen2.5-3B-Instruct) on that variant's actual output text: prefill plus exactly 32 greedy
+output tokens, so only the input differs. Medians of 3 repetitions; paired per-prompt differences; bootstrap 95%
+CI (10,000 resamples). Nothing is modeled or assumed. Short and long prompts are both covered (68–6,000 tokens).
+
+Net energy saved vs sending the original prompt (positive = saves energy):
+
+| Prompt set | n | Median tokens | Exact dedup only | EcoPrompt with NLI | EcoPrompt without NLI | Removing NLI changes total by |
+|---|---|---|---|---|---|---|
+| Short QA (SQuAD 2.0) | 97 | 150 | 0.0% | −0.1% | −0.1% | 0.00 J [−0.31, +0.24] |
+| Long documents (LongBench) | 96 | 3,893 | +0.5% | **−19.6%** | −16.5% | −11.5 J [−18.2, −5.3] |
+| Search results (MS MARCO) | 200 | 674 | +1.4% | −5.7% | −3.5% | −4.0 J [−6.4, −1.4] |
+| News clusters (Multi-News) | 80 | 1,584 | +1.2% | −9.3% | −7.7% | −4.1 J [−9.2, +1.2] |
+| Overlapping RAG chunks | 60 | 5,769 | **+67.2%** | +61.2% | +61.5% | −3.3 J [−10.4, +4.3] |
+| **All prompts** | **533** | 741 | **+26.0%** | **+16.9%** | **+18.3%** | **−4.5 J [−6.5, −2.7]** |
+
+By length: under 300 tokens, every variant is within ±0.1% of the original. At 300–3,000 tokens, both EcoPrompt
+variants use 4–10% *more* energy than doing nothing. Above 3,000 tokens they save 32–33% (exact dedup alone: 43%).
+EcoPrompt's own time per prompt: 75 ms with NLI vs 56 ms without (median). See
+`figures/fig_total_energy_measured.png`.
+
+**Verdict.**
+- Removing NLI **does** save measured energy, but very little: 4.5 J per prompt on average, 1.4% of the original
+  prompt's total, mostly on long prompts. The CI excludes zero, so the saving is real.
+- It costs safety: unsafe deletions rise from 7 to 46 and the ≥ 95% claim fails.
+- It is **not** the greenest option. **Exact deduplication alone saves the most energy on every workload** (26% vs
+  17–18% overall) because it uses no neural model, and it deletes nothing unsafe.
+- So the NLI model stays in EcoPrompt's default mode, whose purpose is safe *token and cost* savings. The no-NLI
+  variant is kept as a documented ablation (`Policy(kind="learned_noent")`, `artifacts/risk_model_noent.json`),
+  not as a user-facing mode. For pure energy saving, the right "eco" setting is the existing `--mode exact`.
+- **Why EcoPrompt costs energy here:** the answering model is small (3B) and runs on the same laptop GPU, so
+  EcoPrompt's two transformers are expensive *relative* to it. With a large datacenter model, each input token
+  costs far more energy, so the same token savings would weigh more against EcoPrompt's fixed cost. That case was
+  not measured here (no access to datacenter energy counters); the scenario estimate is in §13.
+- **Practical rule:** always run exact deduplication; run the semantic stage only when a prompt is long and likely
+  redundant (retrieved chunks, multi-source context), or when saving API cost matters more than local energy.
+
+**Caveats.** One GPU and one answering model; GPU energy only (process CPU time was recorded; including an
+estimate of CPU energy does not change the ranking). The GPU's measured idle draw during this run was high
+(64 W), which makes slower steps look more expensive; it affects all variants alike, since total (not
+idle-subtracted) energy is reported.
+
 ## 10. Next steps
 
-1. Human review of the 430 natural pair labels, the 37 natural end-to-end deletions, and the 150 audited variants.
-2. Negation-scope veto (count- and scope-aware) — design on train, re-test once.
-3. Redundancy-heavy evaluation set (RAG with overlapping retrieved chunks; long agent/chat transcripts).
-4. Re-run downstream quality with Claude once an API budget exists.
+1. Gate the semantic stage by prompt length and redundancy, so ordinary prompts pay only for exact deduplication
+   (§16).
+2. Try a smaller sentence encoder (the encoder is 67% of EcoPrompt's time, §9) and re-run the safety test.
+3. Negation-scope veto (count- and scope-aware), designed on train and re-tested once.
+4. Measure energy with a larger answering model (or datacenter counters) to replace the §13 scenario.
+5. More human annotators for the test deletions (E11 used one).

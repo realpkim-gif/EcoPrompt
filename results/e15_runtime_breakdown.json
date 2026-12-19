@@ -1,0 +1,67 @@
+{
+  "logistic_ms_per_call": 0.03612335000070743,
+  "shares_pct": {
+    "msmarco": {
+      "encode": 71.88201469327163,
+      "nli": 22.94845273305196,
+      "match": 4.23374213074189,
+      "cleanup": 0.7709689534443427,
+      "lr": 0.15173124223664997
+    },
+    "multinews": {
+      "encode": 74.07870383799646,
+      "nli": 18.0942611002609,
+      "match": 6.453157663267501,
+      "cleanup": 1.2461020257606035,
+      "lr": 0.11560882684204456
+    },
+    "rag_overlap": {
+      "encode": 58.514929173166955,
+      "nli": 30.98233608206441,
+      "match": 9.025291303778264,
+      "cleanup": 1.278993083679135,
+      "lr": 0.188013983844534
+    },
+    "all": {
+      "encode": 66.5078581103256,
+      "nli": 25.410719566951695,
+      "match": 6.813357091234751,
+      "cleanup": 1.096570752097954,
+      "lr": 0.15976661323846322
+    }
+  },
+  "without_cosine": {
+    "msmarco": {
+      "median_sentences": 27.0,
+      "nli_calls_per_prompt_now": 3.95,
+      "nli_calls_per_prompt_all_pairs": 759.32,
+      "ms_per_nli_call": 4.665155443056197,
+      "seconds_per_prompt_now": 0.09403945449827006,
+      "seconds_per_prompt_all_pairs_est": 3.5423458310214313
+    },
+    "multinews": {
+      "median_sentences": 50.5,
+      "nli_calls_per_prompt_now": 4.7375,
+      "nli_calls_per_prompt_all_pairs": 3944.4,
+      "ms_per_nli_call": 7.638123746806083,
+      "seconds_per_prompt_now": 0.14802880999923218,
+      "seconds_per_prompt_all_pairs_est": 30.127815306901915
+    },
+    "rag_overlap": {
+      "median_sentences": 184.5,
+      "nli_calls_per_prompt_now": 20.7,
+      "nli_calls_per_prompt_all_pairs": 66505.56666666667,
+      "ms_per_nli_call": 9.02966787437226,
+      "seconds_per_prompt_now": 0.39771155832374155,
+      "seconds_per_prompt_all_pairs_est": 600.5231787969226
+    },
+    "all": {
+      "median_sentences": 32.0,
+      "nli_calls_per_prompt_now": 7.091176470588235,
+      "nli_calls_per_prompt_all_pairs": 13111.029411764706,
+      "ms_per_nli_call": 7.380825051855764,
+      "seconds_per_prompt_now": 0.16033202705593258,
+      "seconds_per_prompt_all_pairs_est": 96.77021433797069
+    }
+  }
+}

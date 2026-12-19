@@ -42,6 +42,12 @@ test set with natural redundancy, and an energy measurement.
 | 21:44 | **E12** done | Finished in 4 minutes: 2,677 end_turn, 0 refusals, 8.26M input tokens, about $19.30 (estimate was $14; Claude's tokenizer counts about 60% more tokens than tiktoken). Quality holds on 6/7 sets. RAG overlap drops to 93.4% [83.9, 99.2], equal to exact-only removal. Inspection: the answer text survived; one multi-hop question flipped to "unanswerable" (RESULTS §14). |
 | 21:45 | E13 rerun | Energy scenario now uses Claude-counted reductions; numbers moved by ≤0.2 points. |
 | Dec 18 | **E11** human labels | One annotator, 154 section-A items: 150 safe, 1 unsafe, 3 unsure. Precision 99.3%, one-sided 95% LB 96.9% (RESULTS §15). |
+| Dec 18 | E04 convergent validation | Learned rule vs calib-tuned fixed rule: 97.1% decision agreement, equal precision (RESULTS §4). |
+| Dec 18 22:20 | **E14** no-NLI ablation (safety) | Refit the logistic model on cosine + length only, same procedure. Qualifies only at p0 = 0.90; test unsafe deletions 7 → 46, precision 93.3%. Fails ≥ 95%. |
+| Dec 18 22:35 | E14 EcoPrompt's own energy | 340 high-redundancy prompts × 3 variants × 3 reps. Without NLI: 20–33% faster, 20–30% less GPU energy for EcoPrompt itself. |
+| Dec 18 22:45 | **E14b** started | Fully measured total energy (EcoPrompt + Qwen2.5-3B answering) on 533 held-out prompts, short (SQuAD) to long (RAG). |
+| Dec 18 23:31 | **E15** runtime breakdown | Embeddings 66.5%, NLI 25.4%, cosine 6.8%, cleanup 1.1%, logistic regression 0.16% (0.04 ms per call). Without cosine pre-selection NLI would need ~13,000 calls per prompt instead of ~7. |
+| Dec 19 01:05 | **E14b** done | Removing NLI saves 4.5 J per prompt [2.7, 6.5] = 1.4% of total. EcoPrompt overall +16.9% saved, without NLI +18.3%, **exact dedup alone +26.0%**. 300–3,000-token prompts cost 4–10% more with either EcoPrompt variant. Verdict: keep NLI (safety); the energy option is exact dedup. Idle GPU draw was 64 W during this run (noted as a caveat). |
 
 ### Observations worth keeping
 
