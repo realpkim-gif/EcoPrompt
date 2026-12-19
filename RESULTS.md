@@ -420,6 +420,34 @@ rate scored 100.1% on MS MARCO, 98.9% [97.8, 100.0] on Multi-News and 95.1% on R
 4. **Tokenizer.** Reductions counted by Claude match tiktoken to within ±0.5 points for EcoPrompt (MS MARCO 5.9%
    vs 6.3%, RAG 29.2% vs 29.5%), so the earlier token results stand.
 
+## 15. Human labels of test deletions (e11)
+
+- **Who and what:** one annotator labeled 154 deletions from section A (test-set deletions made by EcoPrompt at
+  λ = 0.105). The labeling page hid the model's own label and risk score.
+- **Question per pair:** "Is deleting this sentence safe, given the kept sentence?" The answer could be safe,
+  unsafe or unsure.
+- **Scoring:** 3 items marked unsure are excluded. The 95% bound is the exact one-sided Clopper–Pearson lower bound.
+
+| | Value |
+|---|---|
+| Labeled (excluding unsure) | 151 |
+| Safe / unsafe | 150 / 1 |
+| **Human-labeled precision** | **99.3%** |
+| One-sided 95% lower bound | **96.9%** |
+| Binomial test vs 95% | p = 0.004 (exceeds 95%) |
+| Binomial test vs 99% | p = 0.55 (not certifiable) |
+| Agreement with prior (Claude-generated) label | 98.0% |
+
+**Reading.**
+- Human labels agree with the earlier estimate: 98.8% safe, lower bound 97.7%, n = 572, model-labeled.
+- The safety claim holds at ≥ 95% with significance; the 99% target still cannot be certified.
+- Raw agreement with the prior labels is 98.0%. Cohen's κ (≈ 0) is uninformative, because there is only one
+  unsafe label.
+- **The single "unsafe" judgment is trivial:** the deleted and kept sentences are the same sentence, differing only
+  in capitalization ("Mai falls into silence, curls up on herself."). No information is lost. Counting it as
+  safe gives 151/151, a one-sided 95% lower bound of **98.0%**. The headline keeps the label as given (99.3%, LB 96.9%).
+- 154 of the 570 section-A items were labeled; the rest of section A and sections B–D are unlabeled.
+
 ## 10. Next steps
 
 1. Human review of the 430 natural pair labels, the 37 natural end-to-end deletions, and the 150 audited variants.
