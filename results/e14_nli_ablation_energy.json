@@ -1,0 +1,411 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "idle_W": 51.47709999999999,
+  "reps": 3,
+  "assumptions": {
+    "datacenter_Wh_per_1k_input_tokens": {
+      "low": 0.0124,
+      "mid": 0.1,
+      "high": 0.3
+    },
+    "output_over_input_energy_per_token": 5.0,
+    "cpu_W_per_busy_thread": {
+      "low": 3.0,
+      "mid": 5.0,
+      "high": 7.0
+    },
+    "prompts_per_day": 1000000000.0
+  },
+  "safety_test_pairs": {
+    "with_nli": {
+      "w": [
+        -2.0961441755329355,
+        -4.059419115750498,
+        -0.2910766538909151
+      ],
+      "b": 3.3878326894022983,
+      "p0": 0.975,
+      "lambda": 0.105,
+      "test_deletions": 572,
+      "test_unsafe": 7,
+      "precision": 0.9877622377622378,
+      "recall": 0.6799037304452467,
+      "lower95": 0.977137215499607,
+      "supports_95": true
+    },
+    "without_nli": {
+      "w": [
+        -4.505042918324899,
+        -0.25988940788079706
+      ],
+      "b": 2.900686214873116,
+      "p0": 0.9,
+      "lambda": 0.325,
+      "test_deletions": 684,
+      "test_unsafe": 46,
+      "precision": 0.9327485380116959,
+      "recall": 0.7677496991576414,
+      "lower95": 0.9148256330056811,
+      "supports_95": false
+    }
+  },
+  "per_source": {
+    "msmarco": {
+      "exact": {
+        "n": 200,
+        "claude_input_reduction_pct": 4.37548508082063,
+        "semantic_deletions": 0,
+        "nli_calls": 0,
+        "median_wall_ms": 1.0521999993216014,
+        "mean_wall_ms": 1.237681500006147,
+        "mean_gpu_J": 0.058445,
+        "mean_cpu_s": 0.00453125,
+        "bands": {
+          "low": {
+            "Wh_without": 0.019062272,
+            "Wh_datacenter_with": 0.018665906,
+            "Wh_local": 2.001076388888889e-05,
+            "Wh_total_with": 0.01868591676388889,
+            "net_saved_Wh": 0.0003763552361111133,
+            "net_saved_pct": 1.974346164565867,
+            "MWh_per_day_per_1e9_prompts": 0.37635523611111327
+          },
+          "mid": {
+            "Wh_without": 0.153728,
+            "Wh_datacenter_with": 0.15053149999999998,
+            "Wh_local": 2.2528125000000004e-05,
+            "Wh_total_with": 0.150554028125,
+            "net_saved_Wh": 0.003173971875000019,
+            "net_saved_pct": 2.064667383300387,
+            "MWh_per_day_per_1e9_prompts": 3.173971875000019
+          },
+          "high": {
+            "Wh_without": 0.4611839999999999,
+            "Wh_datacenter_with": 0.4515944999999999,
+            "Wh_local": 2.504548611111111e-05,
+            "Wh_total_with": 0.451619545486111,
+            "net_saved_Wh": 0.009564454513888918,
+            "net_saved_pct": 2.0738912264711957,
+            "MWh_per_day_per_1e9_prompts": 9.564454513888919
+          }
+        }
+      },
+      "learned": {
+        "n": 200,
+        "claude_input_reduction_pct": 5.865832813670647,
+        "semantic_deletions": 88,
+        "nli_calls": 790,
+        "median_wall_ms": 61.24180000006163,
+        "mean_wall_ms": 68.04049999997005,
+        "mean_gpu_J": 17.590664999999998,
+        "mean_cpu_s": 0.0846875,
+        "bands": {
+          "low": {
+            "Wh_without": 0.019062272,
+            "Wh_datacenter_with": 0.018452502000000003,
+            "Wh_local": 0.00495686875,
+            "Wh_total_with": 0.023409370750000002,
+            "net_saved_Wh": -0.004347098750000001,
+            "net_saved_pct": -22.80472521848393,
+            "MWh_per_day_per_1e9_prompts": -4.347098750000001
+          },
+          "mid": {
+            "Wh_without": 0.153728,
+            "Wh_datacenter_with": 0.1488105,
+            "Wh_local": 0.005003917361111111,
+            "Wh_total_with": 0.15381441736111112,
+            "net_saved_Wh": -8.64173611111194e-05,
+            "net_saved_pct": -0.05621445742553041,
+            "MWh_per_day_per_1e9_prompts": -0.08641736111111939
+          },
+          "high": {
+            "Wh_without": 0.4611839999999999,
+            "Wh_datacenter_with": 0.4464314999999999,
+            "Wh_local": 0.005050965972222222,
+            "Wh_total_with": 0.45148246597222214,
+            "net_saved_Wh": 0.00970153402777778,
+            "net_saved_pct": 2.1036146153764617,
+            "MWh_per_day_per_1e9_prompts": 9.70153402777778
+          }
+        }
+      },
+      "learned_noent": {
+        "n": 200,
+        "claude_input_reduction_pct": 8.740933872195889,
+        "semantic_deletions": 214,
+        "nli_calls": 0,
+        "median_wall_ms": 46.48195000117994,
+        "mean_wall_ms": 49.68289549990004,
+        "mean_gpu_J": 12.397685000000001,
+        "mean_cpu_s": 0.06484375,
+        "bands": {
+          "low": {
+            "Wh_without": 0.019062272,
+            "Wh_datacenter_with": 0.01785428700135127,
+            "Wh_local": 0.0034978378472222222,
+            "Wh_total_with": 0.021352124848573493,
+            "net_saved_Wh": -0.0022898528485734903,
+            "net_saved_pct": -12.012486489404255,
+            "MWh_per_day_per_1e9_prompts": -2.2898528485734904
+          },
+          "mid": {
+            "Wh_without": 0.153728,
+            "Wh_datacenter_with": 0.14398618549476833,
+            "Wh_local": 0.003533862152777778,
+            "Wh_total_with": 0.14752004764754612,
+            "net_saved_Wh": 0.0062079523524538995,
+            "net_saved_pct": 4.0382704207781925,
+            "MWh_per_day_per_1e9_prompts": 6.2079523524538995
+          },
+          "high": {
+            "Wh_without": 0.4611839999999999,
+            "Wh_datacenter_with": 0.4319585564843049,
+            "Wh_local": 0.0035698864583333335,
+            "Wh_total_with": 0.43552844294263826,
+            "net_saved_Wh": 0.02565555705736167,
+            "net_saved_pct": 5.5629763949663635,
+            "MWh_per_day_per_1e9_prompts": 25.65555705736167
+          }
+        }
+      }
+    },
+    "multinews": {
+      "exact": {
+        "n": 80,
+        "claude_input_reduction_pct": 0.5049323120981497,
+        "semantic_deletions": 0,
+        "nli_calls": 0,
+        "median_wall_ms": 3.577949999453267,
+        "mean_wall_ms": 4.18332624985851,
+        "mean_gpu_J": 0.0,
+        "mean_cpu_s": 0.20390625,
+        "bands": {
+          "low": {
+            "Wh_without": 0.06267084,
+            "Wh_datacenter_with": 0.062578925,
+            "Wh_local": 0.000169921875,
+            "Wh_total_with": 0.062748846875,
+            "net_saved_Wh": -7.800687499998814e-05,
+            "net_saved_pct": -0.12447076662765033,
+            "MWh_per_day_per_1e9_prompts": -0.07800687499998814
+          },
+          "mid": {
+            "Wh_without": 0.50541,
+            "Wh_datacenter_with": 0.50466875,
+            "Wh_local": 0.00028320312500000003,
+            "Wh_total_with": 0.504951953125,
+            "net_saved_Wh": 0.0004580468750000266,
+            "net_saved_pct": 0.09062877169031609,
+            "MWh_per_day_per_1e9_prompts": 0.4580468750000266
+          },
+          "high": {
+            "Wh_without": 1.5162299999999997,
+            "Wh_datacenter_with": 1.5140062499999998,
+            "Wh_local": 0.000396484375,
+            "Wh_total_with": 1.5144027343749997,
+            "net_saved_Wh": 0.0018272656249999687,
+            "net_saved_pct": 0.12051374956305896,
+            "MWh_per_day_per_1e9_prompts": 1.8272656249999686
+          }
+        }
+      },
+      "learned": {
+        "n": 80,
+        "claude_input_reduction_pct": 0.9047530274123083,
+        "semantic_deletions": 23,
+        "nli_calls": 379,
+        "median_wall_ms": 114.5611000010831,
+        "mean_wall_ms": 143.0298875002336,
+        "mean_gpu_J": 26.2347125,
+        "mean_cpu_s": 3.0095703125,
+        "bands": {
+          "low": {
+            "Wh_without": 0.06267084,
+            "Wh_datacenter_with": 0.06230256000000001,
+            "Wh_local": 0.009795395399305556,
+            "Wh_total_with": 0.07209795539930557,
+            "net_saved_Wh": -0.009427115399305557,
+            "net_saved_pct": -15.04226750320493,
+            "MWh_per_day_per_1e9_prompts": -9.427115399305558
+          },
+          "mid": {
+            "Wh_without": 0.50541,
+            "Wh_datacenter_with": 0.50244,
+            "Wh_local": 0.011467378906249999,
+            "Wh_total_with": 0.51390737890625,
+            "net_saved_Wh": -0.00849737890624997,
+            "net_saved_pct": -1.6812842852832295,
+            "MWh_per_day_per_1e9_prompts": -8.49737890624997
+          },
+          "high": {
+            "Wh_without": 1.5162299999999997,
+            "Wh_datacenter_with": 1.5073199999999995,
+            "Wh_local": 0.013139362413194444,
+            "Wh_total_with": 1.520459362413194,
+            "net_saved_Wh": -0.004229362413194248,
+            "net_saved_pct": -0.27893937022709275,
+            "MWh_per_day_per_1e9_prompts": -4.229362413194249
+          }
+        }
+      },
+      "learned_noent": {
+        "n": 80,
+        "claude_input_reduction_pct": 1.393957636630594,
+        "semantic_deletions": 56,
+        "nli_calls": 0,
+        "median_wall_ms": 93.38849999949161,
+        "mean_wall_ms": 107.05190999983643,
+        "mean_gpu_J": 20.3925,
+        "mean_cpu_s": 2.0642578125,
+        "bands": {
+          "low": {
+            "Wh_without": 0.06267084,
+            "Wh_datacenter_with": 0.062126115995452036,
+            "Wh_local": 0.007384798177083334,
+            "Wh_total_with": 0.06951091417253537,
+            "net_saved_Wh": -0.006840074172535364,
+            "net_saved_pct": -10.91428513250399,
+            "MWh_per_day_per_1e9_prompts": -6.840074172535364
+          },
+          "mid": {
+            "Wh_without": 0.50541,
+            "Wh_datacenter_with": 0.5010170644794518,
+            "Wh_local": 0.008531608072916665,
+            "Wh_total_with": 0.5095486725523685,
+            "net_saved_Wh": -0.004138672552368463,
+            "net_saved_pct": -0.8188742906488717,
+            "MWh_per_day_per_1e9_prompts": -4.138672552368463
+          },
+          "high": {
+            "Wh_without": 1.5162299999999997,
+            "Wh_datacenter_with": 1.5030511934383557,
+            "Wh_local": 0.00967841796875,
+            "Wh_total_with": 1.5127296114071056,
+            "net_saved_Wh": 0.0035003885928940517,
+            "net_saved_pct": 0.23086132004340054,
+            "MWh_per_day_per_1e9_prompts": 3.5003885928940517
+          }
+        }
+      }
+    },
+    "rag_overlap": {
+      "exact": {
+        "n": 60,
+        "claude_input_reduction_pct": 29.112776382751427,
+        "semantic_deletions": 0,
+        "nli_calls": 0,
+        "median_wall_ms": 13.140749999365653,
+        "mean_wall_ms": 13.628213333383124,
+        "mean_gpu_J": 0.23613333333333333,
+        "mean_cpu_s": 0.5244791666666667,
+        "bands": {
+          "low": {
+            "Wh_without": 0.10911545333333336,
+            "Wh_datacenter_with": 0.07933044666666667,
+            "Wh_local": 0.0005026585648148148,
+            "Wh_total_with": 0.07983310523148147,
+            "net_saved_Wh": 0.02928234810185188,
+            "net_saved_pct": 26.836114599091804,
+            "MWh_per_day_per_1e9_prompts": 29.28234810185188
+          },
+          "mid": {
+            "Wh_without": 0.8799633333333333,
+            "Wh_datacenter_with": 0.6397616666666667,
+            "Wh_local": 0.0007940358796296296,
+            "Wh_total_with": 0.6405557025462963,
+            "net_saved_Wh": 0.23940763078703703,
+            "net_saved_pct": 27.20654619552751,
+            "MWh_per_day_per_1e9_prompts": 239.40763078703702
+          },
+          "high": {
+            "Wh_without": 2.63989,
+            "Wh_datacenter_with": 1.919285,
+            "Wh_local": 0.0010854131944444446,
+            "Wh_total_with": 1.9203704131944443,
+            "net_saved_Wh": 0.7195195868055555,
+            "net_saved_pct": 27.25566545596807,
+            "MWh_per_day_per_1e9_prompts": 719.5195868055555
+          }
+        }
+      },
+      "learned": {
+        "n": 60,
+        "claude_input_reduction_pct": 29.21901300462395,
+        "semantic_deletions": 17,
+        "nli_calls": 1242,
+        "median_wall_ms": 360.09159999957774,
+        "mean_wall_ms": 435.21733166641445,
+        "mean_gpu_J": 50.437683333333325,
+        "mean_cpu_s": 9.163541666666667,
+        "bands": {
+          "low": {
+            "Wh_without": 0.10911545333333336,
+            "Wh_datacenter_with": 0.07898758666666666,
+            "Wh_local": 0.021646752314814815,
+            "Wh_total_with": 0.10063433898148148,
+            "net_saved_Wh": 0.008481114351851882,
+            "net_saved_pct": 7.7726060725268615,
+            "MWh_per_day_per_1e9_prompts": 8.481114351851883
+          },
+          "mid": {
+            "Wh_without": 0.8799633333333333,
+            "Wh_datacenter_with": 0.6369966666666665,
+            "Wh_local": 0.0267376087962963,
+            "Wh_total_with": 0.6637342754629628,
+            "net_saved_Wh": 0.21622905787037047,
+            "net_saved_pct": 24.572507703393377,
+            "MWh_per_day_per_1e9_prompts": 216.22905787037047
+          },
+          "high": {
+            "Wh_without": 2.63989,
+            "Wh_datacenter_with": 1.9109899999999997,
+            "Wh_local": 0.03182846527777777,
+            "Wh_total_with": 1.9428184652777776,
+            "net_saved_Wh": 0.6970715347222223,
+            "net_saved_pct": 26.405325021960095,
+            "MWh_per_day_per_1e9_prompts": 697.0715347222223
+          }
+        }
+      },
+      "learned_noent": {
+        "n": 60,
+        "claude_input_reduction_pct": 29.81487008738688,
+        "semantic_deletions": 61,
+        "nli_calls": 0,
+        "median_wall_ms": 241.07220000041707,
+        "mean_wall_ms": 248.30320666690872,
+        "mean_gpu_J": 39.50636666666666,
+        "mean_cpu_s": 5.0875,
+        "bands": {
+          "low": {
+            "Wh_without": 0.10911545333333336,
+            "Wh_datacenter_with": 0.07785337342722069,
+            "Wh_local": 0.015213574074074072,
+            "Wh_total_with": 0.09306694750129477,
+            "net_saved_Wh": 0.016048505832038595,
+            "net_saved_pct": 14.707821249674435,
+            "MWh_per_day_per_1e9_prompts": 16.048505832038597
+          },
+          "mid": {
+            "Wh_without": 0.8799633333333333,
+            "Wh_datacenter_with": 0.6278497857033929,
+            "Wh_local": 0.018039962962962963,
+            "Wh_total_with": 0.6458897486663558,
+            "net_saved_Wh": 0.23407358466697747,
+            "net_saved_pct": 26.600379334022723,
+            "MWh_per_day_per_1e9_prompts": 234.07358466697747
+          },
+          "high": {
+            "Wh_without": 2.63989,
+            "Wh_datacenter_with": 1.8835493571101778,
+            "Wh_local": 0.02086635185185185,
+            "Wh_total_with": 1.9044157089620297,
+            "net_saved_Wh": 0.7354742910379702,
+            "net_saved_pct": 27.860035495341485,
+            "MWh_per_day_per_1e9_prompts": 735.4742910379701
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ original prompt
  -> directional entailment + logistic risk  p <= lambda  (verifier.py / risk.py)
  -> delete or retain, continue greedy pass, reconstruct original spans in order
 """
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -29,12 +30,14 @@ class Policy:
 
     kind: 'none' | 'exact' | 'cosine' (cos >= tau + vetoes) | 'fixed' (cos >= tau, ent >= eps, vetoes)
           | 'learned' (cos >= screen, vetoes, p <= lambda)
+          | 'learned_noent' (ablation: cos >= screen, vetoes, logistic risk on cosine + length only, NO NLI call)
     """
     kind: str = "learned"
     tau: float = 0.9
     eps: float = 0.9
     risk: RiskModel | None = None
     use_vetoes: bool = True
+    noent: dict | None = None    # learned_noent: {"w_cos", "w_len", "b", "lam", "len_mean", "len_std", "screen"}
 
 
 @dataclass
@@ -86,7 +89,8 @@ def compress(context: str, question: str = "", policy: Policy = Policy(), gate: 
             cand, ref = segs[idx[a]].core, segs[idx[j]].core
             rec = {"cand": idx[a], "ref": idx[j], "cos": s, "veto": [], "ent": None, "p": None, "delete": False}
             decisions.append(rec)
-            screen = policy.risk.screen if policy.kind == "learned" else policy.tau
+            screen = (policy.risk.screen if policy.kind == "learned"
+                      else policy.noent["screen"] if policy.kind == "learned_noent" else policy.tau)
             if s < screen:
                 return False
             if policy.use_vetoes:
@@ -97,6 +101,13 @@ def compress(context: str, question: str = "", policy: Policy = Policy(), gate: 
             if policy.kind == "cosine":
                 rec["delete"] = True
                 return True
+            if policy.kind == "learned_noent":
+                q = policy.noent
+                lz = (count_tokens(cand) - q["len_mean"]) / q["len_std"]
+                p = 1.0 / (1.0 + math.exp(-(q["w_cos"] * s + q["w_len"] * lz + q["b"])))
+                rec["p"] = p
+                rec["delete"] = p <= q["lam"]
+                return rec["delete"]
             counts["A"] += 1
             te = time.perf_counter()
             e = float(entailment([ref], [cand])[0])

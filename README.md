@@ -5,6 +5,8 @@ frozen encoder, hard rule vetoes, a directional entailment check and a calibrate
 score all agree that the deleted sentence adds nothing. An optional PCA branch accelerates
 candidate matching only where it is measured to help.
 
+**Where the project stands and how to set it up on a new machine: [STATUS.md](STATUS.md).**
+
 **Results and their caveats are in [RESULTS.md](RESULTS.md); full tables in
 [results/tables.md](results/tables.md); figures in [figures/](figures/). Worked examples with screenshots:
 [docs/showcase/](docs/showcase/). Lab notebook: [docs/LAB_NOTEBOOK.md](docs/LAB_NOTEBOOK.md).**
@@ -65,9 +67,12 @@ python experiments/e09b_quality_local.py   # its downstream quality with the loc
 python experiments/e10_energy.py           # measured GPU energy with / without EcoPrompt (NVML)
 python experiments/e12_claude_quality.py run   # quality + exact token counts with the Claude API (needs credentials)
 python experiments/e13_energy_projection.py    # energy figures + datacenter scenario
+python experiments/e14_nli_ablation_energy.py  # no-NLI ablation: safety + EcoPrompt's own energy
+python experiments/e14b_total_energy_measured.py  # measured total energy, short to long prompts
+python experiments/e15_runtime_breakdown.py    # share of time per component
 python tools/label_tool.py build           # human labelling page -> data/private/labeling/label.html
 python tools/label_tool.py score labels_*.json   # human-label precision + agreement -> results/e11_human_labels.json
 ```
 
-Natural candidate pairs were labeled by Claude (`label_source = claude`) and are **not yet
-human-verified**; see RESULTS.md. Raw Claude Code prompts stay in `data/private/` (git-ignored).
+Natural training pairs were labeled by Claude (`label_source = claude`); the final test deletions were
+human-verified (E11, RESULTS §15). Raw Claude Code prompts stay in `data/private/` (git-ignored).
