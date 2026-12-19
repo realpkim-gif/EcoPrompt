@@ -1,0 +1,825 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "low",
+  "api": "Message Batches",
+  "refusals": 0,
+  "rows": [
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "cosine",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.4009226890377156,
+      "retention_pct": 101.18996711193846,
+      "retention_ci95": [
+        99.6405826731297,
+        103.08447475888437
+      ],
+      "claude_input_reduction_pct": 0.5001485948723849,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.337624
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "exact",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.399410105293539,
+      "retention_pct": 100.80820198985306,
+      "retention_ci95": [
+        99.79924082569612,
+        102.62109542899128
+      ],
+      "claude_input_reduction_pct": 0.373842953341208,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.342052
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "fixed",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.3982995829771096,
+      "retention_pct": 100.52791424423737,
+      "retention_ci95": [
+        99.27905948093007,
+        102.33459738932955
+      ],
+      "claude_input_reduction_pct": 0.47079204691249377,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.338872
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "learned",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.4080374693597328,
+      "retention_pct": 102.98568585392728,
+      "retention_ci95": [
+        100.07724323466658,
+        106.93940294314905
+      ],
+      "claude_input_reduction_pct": 0.4829333352662779,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.334824
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.4076636561656943,
+      "retention_pct": 102.89133812593626,
+      "retention_ci95": [
+        94.26794245469695,
+        112.99116551287425
+      ],
+      "claude_input_reduction_pct": 20.432157380091187,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 1.906596
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "llmlingua2@0.9",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.3894970666639684,
+      "retention_pct": 98.30622322852818,
+      "retention_ci95": [
+        90.41050048460522,
+        107.21182422382296
+      ],
+      "claude_input_reduction_pct": 4.147246645742575,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.27592
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "natural",
+      "method": "none",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.3962079447997118,
+      "q_compressed": 0.3962079447997118,
+      "retention_pct": 100.00000000000001,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 2.349644,
+      "cost_compressed_usd": 2.349644
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "cosine",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.37686143541057876,
+      "retention_pct": 94.04280348197108,
+      "retention_ci95": [
+        85.24321252826928,
+        101.1035627709712
+      ],
+      "claude_input_reduction_pct": 3.350853598513215,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.499524
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "exact",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.3976262622289533,
+      "retention_pct": 99.2245024947397,
+      "retention_ci95": [
+        91.88318160192978,
+        107.04386423627491
+      ],
+      "claude_input_reduction_pct": 0.42404199596041137,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.567104
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "fixed",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.40966016046125003,
+      "retention_pct": 102.22746703354684,
+      "retention_ci95": [
+        96.3570989349714,
+        109.52594166410918
+      ],
+      "claude_input_reduction_pct": 3.0208053834896886,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.504604
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "learned",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.41281528502794584,
+      "retention_pct": 103.01480352305431,
+      "retention_ci95": [
+        98.7526143786157,
+        109.4637920899284
+      ],
+      "claude_input_reduction_pct": 3.2022084423205754,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.497876
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "llmlingua2@0.7",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.3687102359563963,
+      "retention_pct": 92.00873584759802,
+      "retention_ci95": [
+        84.71319692762209,
+        97.71716260819925
+      ],
+      "claude_input_reduction_pct": 20.363563335511703,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.083044
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "llmlingua2@0.9",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.3837634880126746,
+      "retention_pct": 95.76515635624162,
+      "retention_ci95": [
+        87.40784609230778,
+        103.85307684406338
+      ],
+      "claude_input_reduction_pct": 4.10346229631251,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.476096
+    },
+    {
+      "set": "e06",
+      "source": "longbench",
+      "version": "redundant",
+      "method": "none",
+      "n": 96,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.40073394396714973,
+      "q_compressed": 0.40073394396714973,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 2.566788,
+      "cost_compressed_usd": 2.566788
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "cosine",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8824093283542392,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243476
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "exact",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8824093283542392,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243476
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "fixed",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8824093283542392,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243476
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "learned",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8824093283542392,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243476
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8662172878667724,
+      "retention_pct": 98.16501934338497,
+      "retention_ci95": [
+        93.72011298189133,
+        102.50152268508371
+      ],
+      "claude_input_reduction_pct": 16.575476770296337,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.246632
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "llmlingua2@0.9",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8747592613571995,
+      "retention_pct": 99.13304780998772,
+      "retention_ci95": [
+        94.74426239733125,
+        103.12761057320031
+      ],
+      "claude_input_reduction_pct": 4.6332901103766755,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243916
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "natural",
+      "method": "none",
+      "n": 97,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8824093283542392,
+      "q_compressed": 0.8824093283542392,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.243476,
+      "cost_compressed_usd": 0.243476
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "cosine",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8623052195706657,
+      "retention_pct": 100.43441175702057,
+      "retention_ci95": [
+        96.86609550950656,
+        104.2888646794228
+      ],
+      "claude_input_reduction_pct": 11.552295977951132,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.286752
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "exact",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8585754667999923,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.301236
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "fixed",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8619398560339467,
+      "retention_pct": 100.3918571359247,
+      "retention_ci95": [
+        98.6299138932733,
+        102.14263343016695
+      ],
+      "claude_input_reduction_pct": 10.30036903816509,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.292636
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "learned",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8619398560339467,
+      "retention_pct": 100.3918571359247,
+      "retention_ci95": [
+        98.6299138932733,
+        102.14263343016695
+      ],
+      "claude_input_reduction_pct": 10.69743541832111,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.292196
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "llmlingua2@0.7",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8665354096704211,
+      "retention_pct": 100.9271104496028,
+      "retention_ci95": [
+        95.57930783506826,
+        107.46445659653985
+      ],
+      "claude_input_reduction_pct": 17.606390433035923,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.271284
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "llmlingua2@0.9",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.839263744916288,
+      "retention_pct": 97.75072516855374,
+      "retention_ci95": [
+        91.68435206567551,
+        104.16962006636457
+      ],
+      "claude_input_reduction_pct": 4.353716074181346,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.295
+    },
+    {
+      "set": "e06",
+      "source": "squad2",
+      "version": "redundant",
+      "method": "none",
+      "n": 92,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.8585754667999923,
+      "q_compressed": 0.8585754667999923,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 0.301236,
+      "cost_compressed_usd": 0.301236
+    },
+    {
+      "set": "e09",
+      "source": "msmarco",
+      "version": "natural",
+      "method": "exact",
+      "n": 200,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.35786683354632914,
+      "q_compressed": 0.36619022581169536,
+      "retention_pct": 102.32583505514732,
+      "retention_ci95": [
+        99.49583878072637,
+        105.28783723244658
+      ],
+      "claude_input_reduction_pct": 4.37548508082063,
+      "cost_original_usd": 1.229824,
+      "cost_compressed_usd": 1.204252
+    },
+    {
+      "set": "e09",
+      "source": "msmarco",
+      "version": "natural",
+      "method": "learned",
+      "n": 200,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.35786683354632914,
+      "q_compressed": 0.36033895230649216,
+      "retention_pct": 100.69079292307286,
+      "retention_ci95": [
+        97.76079287913083,
+        103.52382203767684
+      ],
+      "claude_input_reduction_pct": 5.865832813670647,
+      "cost_original_usd": 1.229824,
+      "cost_compressed_usd": 1.190484
+    },
+    {
+      "set": "e09",
+      "source": "msmarco",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "n": 200,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.35786683354632914,
+      "q_compressed": 0.347796181723056,
+      "retention_pct": 97.18592200247318,
+      "retention_ci95": [
+        92.78611028265142,
+        101.42094612304888
+      ],
+      "claude_input_reduction_pct": 19.890893266517416,
+      "cost_original_usd": 1.229824,
+      "cost_compressed_usd": 1.096616
+    },
+    {
+      "set": "e09",
+      "source": "msmarco",
+      "version": "natural",
+      "method": "llmlingua2@matched",
+      "n": 200,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.35786683354632914,
+      "q_compressed": 0.35818737064755896,
+      "retention_pct": 100.08956882034957,
+      "retention_ci95": [
+        97.24775527715141,
+        102.65299813410925
+      ],
+      "claude_input_reduction_pct": 3.2772396714236374,
+      "cost_original_usd": 1.229824,
+      "cost_compressed_usd": 1.217984
+    },
+    {
+      "set": "e09",
+      "source": "msmarco",
+      "version": "natural",
+      "method": "none",
+      "n": 200,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.35786683354632914,
+      "q_compressed": 0.35786683354632914,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 1.229824,
+      "cost_compressed_usd": 1.229824
+    },
+    {
+      "set": "e09",
+      "source": "multinews",
+      "version": "natural",
+      "method": "exact",
+      "n": 80,
+      "excluded": 0,
+      "metric": "rougeL",
+      "q_original": 0.1967538015108265,
+      "q_compressed": 0.19545899500514163,
+      "retention_pct": 99.34191538067252,
+      "retention_ci95": [
+        98.07926612462283,
+        100.54512095617889
+      ],
+      "claude_input_reduction_pct": 0.5049323120981497,
+      "cost_original_usd": 1.617312,
+      "cost_compressed_usd": 1.61494
+    },
+    {
+      "set": "e09",
+      "source": "multinews",
+      "version": "natural",
+      "method": "learned",
+      "n": 80,
+      "excluded": 0,
+      "metric": "rougeL",
+      "q_original": 0.1967538015108265,
+      "q_compressed": 0.196170492266499,
+      "retention_pct": 99.70353343119757,
+      "retention_ci95": [
+        98.2218275387156,
+        101.11781979218799
+      ],
+      "claude_input_reduction_pct": 0.9047530274123083,
+      "cost_original_usd": 1.617312,
+      "cost_compressed_usd": 1.607808
+    },
+    {
+      "set": "e09",
+      "source": "multinews",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "n": 80,
+      "excluded": 0,
+      "metric": "rougeL",
+      "q_original": 0.1967538015108265,
+      "q_compressed": 0.19462572179436483,
+      "retention_pct": 98.91840477788959,
+      "retention_ci95": [
+        96.42935143056916,
+        101.69703805624341
+      ],
+      "claude_input_reduction_pct": 24.23794092331614,
+      "cost_original_usd": 1.617312,
+      "cost_compressed_usd": 1.434864
+    },
+    {
+      "set": "e09",
+      "source": "multinews",
+      "version": "natural",
+      "method": "llmlingua2@matched",
+      "n": 80,
+      "excluded": 0,
+      "metric": "rougeL",
+      "q_original": 0.1967538015108265,
+      "q_compressed": 0.19464286972018935,
+      "retention_pct": 98.92712020076472,
+      "retention_ci95": [
+        97.8398508681598,
+        100.00011711813124
+      ],
+      "claude_input_reduction_pct": 1.6302213689893041,
+      "cost_original_usd": 1.617312,
+      "cost_compressed_usd": 1.610572
+    },
+    {
+      "set": "e09",
+      "source": "multinews",
+      "version": "natural",
+      "method": "none",
+      "n": 80,
+      "excluded": 0,
+      "metric": "rougeL",
+      "q_original": 0.1967538015108265,
+      "q_compressed": 0.1967538015108265,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 1.617312,
+      "cost_compressed_usd": 1.617312
+    },
+    {
+      "set": "e09",
+      "source": "rag_overlap",
+      "version": "natural",
+      "method": "exact",
+      "n": 60,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.38283775538525266,
+      "q_compressed": 0.3574289368100551,
+      "retention_pct": 93.36303219372174,
+      "retention_ci95": [
+        83.85135549770123,
+        99.24376246601834
+      ],
+      "claude_input_reduction_pct": 29.112776382751427,
+      "cost_original_usd": 2.111912,
+      "cost_compressed_usd": 1.535428
+    },
+    {
+      "set": "e09",
+      "source": "rag_overlap",
+      "version": "natural",
+      "method": "learned",
+      "n": 60,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.38283775538525266,
+      "q_compressed": 0.3574289368100551,
+      "retention_pct": 93.36303219372174,
+      "retention_ci95": [
+        83.85135549770123,
+        99.24376246601834
+      ],
+      "claude_input_reduction_pct": 29.21901300462395,
+      "cost_original_usd": 2.111912,
+      "cost_compressed_usd": 1.528792
+    },
+    {
+      "set": "e09",
+      "source": "rag_overlap",
+      "version": "natural",
+      "method": "llmlingua2@0.7",
+      "n": 60,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.38283775538525266,
+      "q_compressed": 0.37956240897983845,
+      "retention_pct": 99.1444557493766,
+      "retention_ci95": [
+        87.00162099564822,
+        112.35397389065689
+      ],
+      "claude_input_reduction_pct": 20.31918290437915,
+      "cost_original_usd": 2.111912,
+      "cost_compressed_usd": 1.705148
+    },
+    {
+      "set": "e09",
+      "source": "rag_overlap",
+      "version": "natural",
+      "method": "llmlingua2@matched",
+      "n": 60,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.38283775538525266,
+      "q_compressed": 0.3642680157228574,
+      "retention_pct": 95.14944923765202,
+      "retention_ci95": [
+        85.67233695155028,
+        101.07716993826858
+      ],
+      "claude_input_reduction_pct": 19.516790905041415,
+      "cost_original_usd": 2.111912,
+      "cost_compressed_usd": 1.721252
+    },
+    {
+      "set": "e09",
+      "source": "rag_overlap",
+      "version": "natural",
+      "method": "none",
+      "n": 60,
+      "excluded": 0,
+      "metric": "F1",
+      "q_original": 0.38283775538525266,
+      "q_compressed": 0.38283775538525266,
+      "retention_pct": 100.0,
+      "retention_ci95": [
+        99.99999999999999,
+        100.00000000000001
+      ],
+      "claude_input_reduction_pct": 0.0,
+      "cost_original_usd": 2.111912,
+      "cost_compressed_usd": 2.111912
+    }
+  ]
+}

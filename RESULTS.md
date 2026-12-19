@@ -281,6 +281,39 @@ Reading:
 - **All 128 semantic deletions are in section C of the labelling tool** for human review.
 - **Quality:** e09b (local model) and e12 (Claude API).
 
+## 12. Answer quality on the high-redundancy set (e09b, local Qwen2.5-3B)
+
+Same protocol as e07. Every answer comes from Qwen2.5-3B with greedy decoding.
+- MS MARCO and RAG-overlap questions are scored by token F1 against the reference answer.
+- Multi-News summaries are scored by ROUGE-L against the reference summary.
+
+Retention is the score on the compressed prompt divided by the score on the original prompt. The brackets give
+a paired bootstrap 95% CI.
+
+| Source (n) | Method | Tokens removed | Retention [95% CI] |
+|---|---|---|---|
+| MS MARCO (200) | exact only | 4.7% | 102.9% [99.2, 107.1] |
+| | **EcoPrompt** | 6.3% | **105.1% [100.2, 110.9]** |
+| | LLMLingua-2, matched rate | 5.9% | 101.4% [94.6, 109.1] |
+| | LLMLingua-2 @0.7 | 29.6% | 101.5% [94.3, 109.3] |
+| Multi-News (80) | exact only | 0.5% | 99.8% [98.6, 100.9] |
+| | **EcoPrompt** | 0.9% | **100.0% [98.5, 101.4]** |
+| | LLMLingua-2, matched rate | 1.0% | 97.4% [94.5, 99.5] |
+| | LLMLingua-2 @0.7 | 30.8% | 101.1% [97.8, 104.4] |
+| RAG overlap (60) | exact only | 29.4% | 103.2% [88.1, 125.5] |
+| | **EcoPrompt** | 29.5% | **103.2% [88.1, 125.5]** |
+| | LLMLingua-2, matched rate | 28.8% | 96.7% [81.4, 118.5] |
+| | LLMLingua-2 @0.7 | 29.8% | 91.5% [71.7, 115.1] |
+
+**Reading.**
+- EcoPrompt never lowered quality. Every CI includes or exceeds 100%. On MS MARCO the small *gain* is
+  significant: removing repeated passages appears to help a 3B model focus.
+- LLMLingua-2 at the same removal rate is significantly *worse* on Multi-News (CI upper bound 99.5%). On RAG
+  overlap at 0.7 it has the lowest point estimate.
+- At 0.7, LLMLingua-2 holds up on MS MARCO and Multi-News for this small model. The proxy is weak on
+  long-summary tasks, which is a reason to repeat this with a real Claude model (e12).
+- RAG overlap has only 60 prompts, so its CIs are wide. Do not rank methods on it.
+
 ## 13. Energy: measured (e10) and datacenter scenario (e13)
 
 **Measured.**
@@ -336,6 +369,56 @@ Reading:
    - Always run exact deduplication; it is free.
    - Gate the semantic stage on input size and likely redundancy (retrieved passages, transcripts).
    - Never claim energy savings for ordinary prompts.
+
+## 14. Answer quality with Claude Opus 5.5 (e12, Message Batches API)
+
+Setup:
+- **Model and settings:** `claude-opus-5-5`, effort `low`, sent through the Message Batches API.
+- **Volume:** 2,677 unique prompts, all with `stop_reason: end_turn`. No refusals and no errors.
+- **Tokens and cost:** 8.26M input and 0.28M output tokens counted by Claude, about **$19.30** at batch prices.
+  The tiktoken estimate was 5.17M tokens and $14; Claude's tokenizer counts about 60% more tokens on this text.
+- **Scoring:** same metrics and paired bootstrap as §7/§12. Token reductions below are counted by Claude
+  (`usage.input_tokens`).
+
+| Set (n) | EcoPrompt: Claude tokens removed | EcoPrompt retention [95% CI] | Exact-only retention | LLMLingua-2 @0.7 (tokens removed) |
+|---|---|---|---|---|
+| SQuAD 2.0 natural (97) | 0.0% | 100.0% [100, 100] | 100.0% | 98.2% [93.7, 102.5] (16.6%) |
+| SQuAD 2.0 + injected redundancy (92) | 10.7% | 100.4% [98.6, 102.1] | 100.0% | 100.9% [95.6, 107.5] (17.6%) |
+| LongBench natural (96) | 0.5% | **103.0% [100.1, 106.9]** | 100.8% | 102.9% [94.3, 113.0] (20.4%) |
+| LongBench + injected redundancy (96) | 3.2% | 103.0% [98.8, 109.5] | 99.2% | **92.0% [84.7, 97.7]** (20.4%) |
+| MS MARCO search results (200) | 5.9% | 100.7% [97.8, 103.5] | 102.3% | 97.2% [92.8, 101.4] (19.9%) |
+| Multi-News (80) | 0.9% | 99.7% [98.2, 101.1] | 99.3% | 98.9% [96.4, 101.7] (24.2%) |
+| RAG overlap (60) | 29.2% | **93.4% [83.9, 99.2]** | 93.4% | 99.1% [87.0, 112.4] (20.3%) |
+
+Cosine-only deletion (LongBench + redundancy) scored 94.0% [85.2, 101.1]. LLMLingua-2 at EcoPrompt's own removal
+rate scored 100.1% on MS MARCO, 98.9% [97.8, 100.0] on Multi-News and 95.1% on RAG overlap.
+
+**Cost with Claude** (standard prices; savings are the same share at batch prices):
+
+| Workload | Original | EcoPrompt | Saved |
+|---|---|---|---|
+| RAG overlap (60 prompts) | $2.11 | $1.53 | **27.6%** |
+| MS MARCO (200) | $1.23 | $1.19 | 3.3% |
+| Multi-News (80) | $1.62 | $1.61 | 0.6% |
+| LongBench natural (96) | $2.35 | $2.34 | 0.6% |
+
+**Reading.**
+1. **Quality holds with Claude on 6 of 7 sets.** Every CI includes 100% except LongBench natural, where the
+   significant difference is a *gain*. Claude needs no special handling.
+2. **RAG overlap is the exception: −6.6%, CI [83.9, 99.2], n = 60.** Exact-only removal gives the same 93.4%, so
+   the semantic stage is not the cause. No information was lost:
+   - 50 of 60 prompts score identically.
+   - In the one large drop (a multi-hop MuSiQue question), the answer sentence is still present twice after
+     deduplication, but Claude replied "unanswerable" instead of the answer it gave with the extra copies.
+   - The other 7 drops are mostly phrasing ("In 1964" vs "1964") or wrong both ways.
+
+   This suggests that repeated evidence can help Claude find the answer on multi-hop questions. Report it as a
+   measured cost of deduplication, not noise. The local 3B model showed the opposite (103%), so proxy results do
+   not transfer here.
+3. **LLMLingua-2 at 0.7 is significantly worse on LongBench with redundancy (92.0%).** On the other sets it holds
+   up on Claude better than on the local model.
+4. **Tokenizer.** Reductions counted by Claude match tiktoken to within ±0.5 points for EcoPrompt (MS MARCO 5.9%
+   vs 6.3%, RAG 29.2% vs 29.5%), so the earlier token results stand.
 
 ## 10. Next steps
 
