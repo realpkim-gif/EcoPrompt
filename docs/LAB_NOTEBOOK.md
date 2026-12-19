@@ -38,6 +38,9 @@ test set with natural redundancy, and an energy measurement.
 | 16:01 | E09b local quality | Started (1,146 unique texts). |
 | 17:12 | E09b interrupted | The process died at 750/1,146 when the Claude session that launched it ended. Answers are cached every 50 prompts, so 751 were kept. |
 | 17:55 | E09b resumed | Resumed from the cache and finished at 18:28. EcoPrompt quality retention: 105.1% MS MARCO, 100.0% Multi-News, 103.2% RAG overlap. No drop on any source (RESULTS §12). |
+| 21:40 | **E12** submitted | Claude Opus 5.5, effort low, 2,677 requests in one Message Batch. A one-request test first confirmed the settings. The first API key was replaced after it had been pasted into chat. |
+| 21:44 | **E12** done | Finished in 4 minutes: 2,677 end_turn, 0 refusals, 8.26M input tokens, about $19.30 (estimate was $14; Claude's tokenizer counts about 60% more tokens than tiktoken). Quality holds on 6/7 sets. RAG overlap drops to 93.4% [83.9, 99.2], equal to exact-only removal. Inspection: the answer text survived; one multi-hop question flipped to "unanswerable" (RESULTS §14). |
+| 21:45 | E13 rerun | Energy scenario now uses Claude-counted reductions; numbers moved by ≤0.2 points. |
 
 ### Observations worth keeping
 
