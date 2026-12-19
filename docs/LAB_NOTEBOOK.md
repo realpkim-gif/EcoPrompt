@@ -41,6 +41,7 @@ test set with natural redundancy, and an energy measurement.
 | 21:40 | **E12** submitted | Claude Opus 5.5, effort low, 2,677 requests in one Message Batch. A one-request test first confirmed the settings. The first API key was replaced after it had been pasted into chat. |
 | 21:44 | **E12** done | Finished in 4 minutes: 2,677 end_turn, 0 refusals, 8.26M input tokens, about $19.30 (estimate was $14; Claude's tokenizer counts about 60% more tokens than tiktoken). Quality holds on 6/7 sets. RAG overlap drops to 93.4% [83.9, 99.2], equal to exact-only removal. Inspection: the answer text survived; one multi-hop question flipped to "unanswerable" (RESULTS §14). |
 | 21:45 | E13 rerun | Energy scenario now uses Claude-counted reductions; numbers moved by ≤0.2 points. |
+| Dec 18 | **E11** human labels | One annotator, 154 section-A items: 150 safe, 1 unsafe, 3 unsure. Precision 99.3%, one-sided 95% LB 96.9% (RESULTS §15). |
 
 ### Observations worth keeping
 

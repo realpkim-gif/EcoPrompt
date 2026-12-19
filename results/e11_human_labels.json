@@ -1,0 +1,16 @@
+{
+  "annotators": 1,
+  "sections": {
+    "A": {
+      "n_labelled": 151,
+      "unsafe": 1,
+      "safe": 150,
+      "precision": 0.9933774834437086,
+      "precision_lower95": 0.9689704688067168,
+      "p_value_vs_0_95": 0.003872217283111089,
+      "p_value_vs_0_99": 0.5536294680971527,
+      "agreement_with_prior_label": 0.9801324503311258,
+      "kappa_with_prior": -0.008908685968815205
+    }
+  }
+}
