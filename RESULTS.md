@@ -259,6 +259,26 @@ Other notes:
    inputs (agent transcripts, RAG with overlapping chunks, multi-document QA) or report verified safe
    deletion as complementary to token-level compressors like LLMLingua-2.
 
+4. **Why both cosine and entailment, and what the logistic model costs.**
+   - **Cosine is the fast search and simple catch.** It picks one reference per sentence and drops obvious
+     non-duplicates. Entailment on every pair would need n(n−1)/2 model calls (44,850 at 300 sentences)
+     instead of at most n.
+   - **Entailment is the safety check.** Entailment ≥ 0.90 with vetoes alone reaches 98.4% precision; adding
+     cosine reaches 98.7–98.8%, so cosine contributes mainly speed.
+   - **The logistic model combines the scores into one calibrated risk** at effectively zero cost.
+
+   Measured preprocessing time:
+
+   | Step | Share of runtime |
+   |---|---|
+   | Encoding (MPNet) | 62% |
+   | Entailment (NLI) | 31% |
+   | Cosine matching | ~6% |
+   | Logistic risk score | ≈0% (a three-term formula, timed within verification) |
+
+   Removing the logistic model would not make EcoPrompt faster or use less energy; its value is the calibrated
+   per-deletion risk.
+
 ## 11. High-redundancy held-out set (e09)
 
 The first run's prompts had almost no deletable redundancy, so this set uses workloads where redundancy occurs
