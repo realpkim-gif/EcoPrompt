@@ -105,6 +105,12 @@ Honest reading:
    ablations show entailment alone has AUC 0.947, against 0.943 for all three features. What the learned
    rule adds is a calibrated probability and a principled threshold-selection procedure, not extra
    ranking power.
+   **Convergent validation.** The two rules were chosen independently: logistic regression fitted on training
+   pairs, and fixed cosine/entailment cutoffs tuned on calibration pairs with the binomial test. They make the
+   same keep/delete decision on **97.1% of 1,773 held-out pairs** and share 540 deletions (94% of the learned
+   rule's 572; Jaccard 0.91). Each deletes exactly one unsafe pair the other keeps. Two independent methods landing
+   on nearly the same decision boundary with the same precision (0.988 vs 0.987) is evidence the boundary is not
+   an artifact of either method: the learned model validates the fixed thresholds, and vice versa.
 3. **No method supports a 99% safety claim** on this data. That would need ≥ 299 deletions with zero
    failures. EcoPrompt's held-out precision is 98.8% with a 95% lower bound of 97.7%, so the supportable
    claim is **≥ 95% (and ≥ 97.5% at the calibration target)**.
