@@ -1,57 +1,42 @@
 % Figure B: EcoPrompt production pipeline (TikZ source; included from EcoPrompt_Final.tex).
-% Boxes are placed relative to each other, so they cannot overlap at any font size.
+% Two columns of boxes placed relative to each other, so they cannot overlap at any font size.
 \begin{tikzpicture}[
-  node distance=3.2mm,
+  node distance=2.6mm,
   box/.style={draw=black!55, rounded corners=3pt, fill=black!4, align=center, font=\footnotesize,
               inner sep=2.5pt, text width=#1},
-  box/.default=10.2cm,
+  box/.default=6.9cm,
   arr/.style={-{Stealth[length=4pt]}, draw=black!60},
   lab/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}]
 
-\node[box=3cm]   (prompt) {Original prompt};
-\node[box]       (clean)  [below=of prompt] {Structure-aware cleanup + exact-duplicate removal (hash table; no neural model)};
-\node[box]       (mode)   [below=of clean]  {Mode check: Super mode, or Eco mode with RAG context?};
-\node[box]       (mpnet)  [below=5mm of mode] {\textbf{MPNet sentence transformer} (frozen all-mpnet-base-v2, 12 layers):
-                                               one 768-number vector per sentence};
-\node[box]       (gate)   [below=of mpnet]  {Runtime size gate: at least 2,000 eligible sentences? (never reached in our tests)};
-\node[box=4.9cm] (full)   [below=5mm of gate.south west, anchor=north west]
-                          {\textbf{Usual path:} full 768-number greedy cosine matching finds the closest kept sentence};
-\node[box=4.9cm] (pca)    [below=5mm of gate.south east, anchor=north east]
-                          {\textbf{PCA shortlist:} project to 64 numbers with a frozen offline basis; keep the 4 closest kept sentences};
-\node[box=4.9cm] (resc)   [below=of pca]
-                          {Rescore the shortlist with the \textbf{full 768-number} vectors (64-number vectors only pick candidates)};
-\node[box, anchor=north] (screen) at ([yshift=-5mm]resc.south -| gate.south)
-                          {Cosine screen ($s \ge 0.51$) + hard rule vetoes: numbers, units, negation, names, identifiers, constraints};
-\node[box]       (nli)    [below=5mm of screen]
-                          {\textbf{NLI transformer} (frozen cross-encoder nli-MiniLM2-L6-H768) reads the kept sentence and the
-                           candidate together and scores entailment $e$};
+% Left column: find the best match
+\node[box]       (prompt) {Original prompt};
+\node[box]       (clean)  [below=of prompt] {Structure-aware cleanup + exact-duplicate removal (hash table, no neural model)};
+\node[box]       (mode)   [below=of clean]  {Super mode, or Eco mode with RAG context?};
+\node[box]       (mpnet)  [below=4mm of mode] {\textbf{MPNet sentence transformer} (frozen, 12 layers): one 768-number vector per sentence};
+\node[box]       (match)  [below=of mpnet]  {Greedy cosine matching: closest kept sentence $j^*$, score $s$};
+
+% Right column: decide safely
+\node[box]       (screen) [right=8mm of prompt.north east, anchor=north west]
+                          {Cosine screen ($s \ge 0.51$) + hard vetoes: numbers, units, negation, names, identifiers, constraints};
+\node[box]       (nli)    [below=4mm of screen]
+                          {\textbf{NLI transformer} (frozen cross-encoder) reads both sentences: entailment score $e$};
 \node[box]       (risk)   [below=of nli]
-                          {\textbf{Logistic regression} risk (weights fitted offline, then frozen):
-                           $p=\sigma(-2.09\,s-4.06\,e-0.29\,\ell+3.38)$};
-\node[box=3.2cm] (dec)    [below=of risk] {Risk $p \le 0.105$?};
-\node[box=3cm]   (del)    [below=5mm of dec, xshift=-2.4cm] {Delete candidate};
-\node[box=3cm]   (keep)   [below=5mm of dec, xshift=2.4cm]  {Retain candidate};
-\node[box, anchor=north] (recon) at ([yshift=-4mm]keep.south -| dec.south)
-                          {Continue the greedy pass; rebuild the prompt from the original kept sentences, in order};
-\node[box=2cm, fill=black!75, text=white] (claude) [below=of recon] {Claude};
+                          {\textbf{Logistic regression} risk (fitted offline, frozen): $p=\sigma(-2.09s-4.06e-0.29\ell+3.38)$};
+\node[box=2.6cm] (del)    [below=5mm of risk.south west, anchor=north west] {$p \le 0.105$: delete};
+\node[box=2.6cm] (keep)   [below=5mm of risk.south east, anchor=north east] {otherwise: retain};
+\node[box]       (recon)  [below=4mm of del.south west, anchor=north west] {Rebuild the prompt from the original kept sentences, in order $\rightarrow$ Claude};
 
 \draw[arr] (prompt) -- (clean);
 \draw[arr] (clean) -- (mode);
 \draw[arr] (mode) -- node[lab, right] {yes} (mpnet);
-\draw[arr] (mpnet) -- (gate);
-\draw[arr] (gate.south -| full.north) -- node[lab, right] {no (every test prompt)} (full.north);
-\draw[arr] (gate.south -| pca.north) -- node[lab, left] {yes} (pca.north);
-\draw[arr] (pca) -- (resc);
-\draw[arr] (full.south) -- (full.south |- screen.north);
-\draw[arr] (resc.south) -- (resc.south |- screen.north);
+\draw[arr] (mpnet) -- (match);
+\draw[arr] (match.east) -- ++(4mm,0) |- (screen.west);
 \draw[arr] (screen) -- node[lab, right] {pass} (nli);
 \draw[arr] (nli) -- (risk);
-\draw[arr] (risk) -- (dec);
-\draw[arr] (dec) -- node[lab, above left] {yes} (del);
-\draw[arr] (dec) -- node[lab, above right] {no} (keep);
+\draw[arr] (risk.south -| del.north) -- (del.north);
+\draw[arr] (risk.south -| keep.north) -- (keep.north);
 \draw[arr] (del.south) -- (del.south |- recon.north);
 \draw[arr] (keep.south) -- (keep.south |- recon.north);
-\draw[arr] (recon) -- (claude);
-\draw[arr] (screen.east) -- ++(4mm,0) node[lab, above right, xshift=-2mm] {fail / veto} |- (keep.east);
-\draw[arr] (mode.west) -- ++(-4mm,0) |- node[lab, pos=0.25, rotate=90, above] {no (Eco, not RAG): exact duplicates only} (recon.west);
+\draw[arr] (screen.east) -- ++(3mm,0) node[lab, above, xshift=1mm] {fail} |- (keep.east);
+\draw[arr] (mode.west) -- ++(-3mm,0) |- node[lab, pos=0.25, rotate=90, above] {no (Eco, not RAG)} (recon.west);
 \end{tikzpicture}
