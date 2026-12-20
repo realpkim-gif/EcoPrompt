@@ -21,6 +21,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2pt}
 \setlist{nosep,leftmargin=1.2em}
+\setlength{\emergencystretch}{2em}
 \newcommand{\para}[1]{\textbf{#1}\ }
 \begin{document}
 
@@ -32,7 +33,7 @@
 2027 Presidential SI Challenge --- High School Trailblazer Track\\
 State competition proposal --- results version --- December 19, 2026\\[24pt]
 Patrick Kim --- Peddie School, Grade 10\\
-Edward Tamas\\
+Edward Tamas --- Peddie School, Grade 10\\
 Team Leader: [name and school or community group]\\
 Video: [public, password-free link]
 \end{center}
@@ -59,8 +60,8 @@ overlapping RAG chunks but used 4--10\% more on ordinary 300--3,000-token prompt
 best for the environment, therefore removes exact duplicates from every prompt and runs the full check only on
 RAG context, and provably never uses more energy than no compression; \emph{Super} runs it on every prompt
 for maximum token savings, at an energy cost. Eco keeps nearly all of Super's token savings (within 1.6
-points), so we recommend it. Removing the NLI check would save only about 2\% of energy
-while raising unsafe deletions from 1.2\% to 6.7\%.
+points), so we recommend it. Dropping the NLI check would save only 2\% of energy but
+raise unsafe deletions from 1.2\% to 6.7\%.
 \textbf{Novelty:} unlike token-level compressors, EcoPrompt deletes only redundancy it can verify and attaches
 an auditable statistical safety bound. It ships as an open-source Claude Code plugin.
 
@@ -71,12 +72,12 @@ documents to each prompt, making inference substantially more expensive [22], an
 one another [23]: this repeated context is EcoPrompt's target. Less inference work could lower electricity,
 cooling and operating costs for schools, businesses and public institutions, depending on hardware and demand.
 \begin{figure}[!htb]\centering
-\includegraphics[width=0.5\textwidth]{fig/figA.pdf}
-\caption{Figure A. Left: redrawn from IEA (2026), Table A.4 [1]; 2030* is the Base Case projection. Right:
-arithmetic illustration for compression ratios from 1 to 2, not measured token usage.}
+\includegraphics[width=0.46\textwidth]{fig/figA.pdf}
+\caption{Figure A. Left: IEA data center electricity [1] (2030*: Base Case projection). Right: arithmetic
+illustration of compression ratios 1--2, not measured usage.}
 \end{figure}
-\textbf{Research question:} Can verified semantic deduplication reduce LLM input tokens and API costs while
-preserving downstream task quality, with lower preprocessing overhead than LLMLingua-2?
+\textbf{Research question:} Can verified semantic deduplication cut LLM input tokens and API costs while
+preserving answer quality, with less overhead than LLMLingua-2?
 
 \section{The Solution}
 \subsection{System architecture}
@@ -86,8 +87,7 @@ instructions, code, quotations, output requirements and intentional repetition. 
 context with a hash table, keeping original order and text; ambiguous segments are kept, and no extra LLM call
 is made.
 \para{Sentence encoder.} Frozen \texttt{all-mpnet-base-v2} [7] (12 transformer layers, 768-dimensional
-vectors) encodes eligible sentences in batches; overlong segments are split or protected. It was chosen for
-representation quality; the smaller MiniLM [8] is future work. Vectors are temporary local data.
+vectors) encodes eligible sentences in batches; overlong segments are split or protected. Vectors are temporary local data.
 \begin{figure}[!htb]\centering
 \input{fig/figB.tex}
 \caption{Figure B. Production pipeline. Two frozen transformers do the heavy work: MPNet encodes sentences
@@ -100,8 +100,8 @@ $s(i,j)=x_i^\top x_j/(\|x_i\|_2\|x_j\|_2)=v_i^\top v_j$. With $R$ the previously
 first sentence and, for each later one, find
 \[ j^*=\arg\max_{j\in R}s(i,j),\qquad s_i=s(i,j^*). \]
 Candidates with $s_i<\tau_{\text{screen}}$ are retained; this screen is not a deletion criterion. Zero vectors,
-ambiguous scope and protected text are retained, and the prompt is rebuilt from original spans in order.
-No relevance-based deletion is used. Pairwise filtering is order-dependent and can miss redundancy spread across several sentences.
+ambiguous scope and protected text are retained; the prompt is rebuilt from original spans in order, with
+no relevance-based deletion. Pairwise filtering is order-dependent and can miss redundancy spread across several sentences.
 
 \para{Hard vetoes and entailment.} Any mismatch or uncertain extraction of numbers, units, negations,
 identifiers, named entities or constraint markers forces retention (10~mg and 20~mg both stay), and no model
@@ -128,25 +128,24 @@ NLI ablation in Section~3.4 and never deletes text.
 \para{Roles of the components} (Table R; 340 high-redundancy prompts, laptop RTX~4060). \emph{Cosine is for
 speed:} it picks each sentence's single closest kept sentence, so NLI runs about 7 times per prompt instead of
 on every ordered pair (13,111 calls): 0.16~s per prompt instead of an estimated 97~s.
-Cosine itself is only 6.8\% of the time, so no ``without cosine'' ablation was needed; as a risk feature it adds
-little (AUC 0.946 for entailment alone, 0.943 for all three).
+Cosine itself is 6.8\% of the time, and as a risk
+feature it adds little (AUC 0.946 for entailment alone, 0.943 for all three).
 \emph{Entailment is the actual safety check:} it catches differences cosine cannot (10~mg versus 20~mg, an added
 year, a dropped ``not''); removing it raises unsafe deletions from 7 to 46 (Section~3.4).
 \emph{The logistic regression is nearly free} (three multiplications and a sigmoid, 0.04~ms, 0.16\% of the
 time) and is kept because it reports one calibrated risk per deletion.
-\begin{table}[!htb]\centering\small
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lccccl}
+\begin{table}[!htb]\centering
+\begin{tabular}{lcccc}
 \toprule
-Component & MS MARCO & Multi-News & RAG chunks & All & Role\\
+Component & MS MARCO & Multi-News & RAG chunks & All\\
 \midrule
-Sentence embeddings (MPNet) & 71.9\% & 74.1\% & 58.5\% & 66.5\% & turns each sentence into a vector once\\
-NLI entailment model & 23.0\% & 18.1\% & 31.0\% & 25.4\% & safety check, about 7 calls per prompt\\
-Cosine matching & 4.2\% & 6.5\% & 9.0\% & 6.8\% & fast search; filters out the obvious\\
-Cleanup + rebuild text & 0.8\% & 1.3\% & 1.3\% & 1.1\% & segmentation, exact duplicates\\
-Logistic regression & 0.15\% & 0.12\% & 0.19\% & 0.16\% & three multiplications and a sigmoid\\
+Sentence embeddings (MPNet) & 71.9\% & 74.1\% & 58.5\% & 66.5\%\\
+NLI entailment model & 23.0\% & 18.1\% & 31.0\% & 25.4\%\\
+Cosine matching & 4.2\% & 6.5\% & 9.0\% & 6.8\%\\
+Cleanup + rebuild text & 0.8\% & 1.3\% & 1.3\% & 1.1\%\\
+Logistic regression & 0.15\% & 0.12\% & 0.19\% & 0.16\%\\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \caption{Table R. Share of preprocessing time; the two transformers take about 92\% (LongBench and SQuAD
 gave a similar 62/31/6/0\% split).}
 \end{table}
@@ -188,26 +187,28 @@ uses naturally redundant workloads: MS MARCO [16] queries with their 10 retrieve
 [17] article clusters (80) and LongBench documents split into overlapping 6-sentence retrieval chunks (60).
 
 \para{Deletion safety.} Table~1 compares deletion rules on held-out pairs with the same frozen models.
-\begin{table}[!htb]\centering\small
-\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}
+\begin{table}[!htb]\centering
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
 \toprule
-Rule & Precision & Recall & Deletions & 95\% lower bound & $\ge$95\% claim\\
+Rule (vetoes on unless noted) & Precision & Recall & Deletions & 95\% LB & $\ge$95\%\\
 \midrule
-\textbf{EcoPrompt} ($\tau=0.51$, vetoes, $\delta=0.105$) & \textbf{0.988} & 0.680 & 572 & \textbf{0.977} & yes\\
-Fixed cos $\ge0.82$ \& ent $\ge0.94$ + vetoes & 0.987 & 0.664 & 559 & 0.977 & yes\\
-Entailment $\ge0.90$ + vetoes & 0.984 & 0.736 & 622 & 0.973 & yes\\
-Cosine $\ge0.90$ + vetoes & 0.943 & 0.682 & 601 & 0.925 & no\\
-EcoPrompt without vetoes & 0.935 & 0.776 & 690 & 0.917 & no\\
+\textbf{EcoPrompt} (learned risk) & \textbf{0.988} & 0.680 & 572 & \textbf{0.977} & yes\\
+Fixed cosine \& entailment & 0.987 & 0.664 & 559 & 0.977 & yes\\
+Entailment $\ge0.90$ & 0.984 & 0.736 & 622 & 0.973 & yes\\
+Cosine $\ge0.90$ & 0.943 & 0.682 & 601 & 0.925 & no\\
+EcoPrompt, no vetoes & 0.935 & 0.776 & 690 & 0.917 & no\\
 Cosine $\ge0.90$, no vetoes & 0.578 & 0.791 & 1137 & 0.553 & no\\
 \bottomrule
-\end{tabular}}
-\caption{Table 1. Held-out deletion decisions. Lower bounds are exact one-sided Clopper--Pearson [20].}
+\end{tabular}
+\caption{Table 1. Held-out deletions. EcoPrompt: $\tau=0.51$, $\delta=0.105$; fixed rule: cosine $\ge0.82$,
+entailment $\ge0.94$. LB: one-sided Clopper--Pearson bound [20].}
 \end{table}
 Verification makes deletion safe: cosine alone deletes 42\% of pairs wrongly; vetoes plus entailment raise
 precision to about 0.99. The learned model and an independently tuned fixed threshold rule agree on
 \textbf{97.1\%} of 1,773 held-out pairs (Jaccard 0.91) at the same precision, validating each other; the
-learned score adds calibrated probabilities, not better ranking. No method supports a 99\% claim. Of the 572 deletions, 562 are synthetic pairs (99.1\% safe) and 10 natural
-pairs (8 safe), so the natural estimate is weak; the human sample below checks real test deletions. The bounds
+learned score adds calibrated probabilities, not better ranking. No method supports a 99\% claim. Of the 572 deletions, 562 are synthetic (99.1\% safe) and 10 natural (8 safe), so the human sample below
+checks real test deletions. The bounds
 treat deletions as independent; drawing one decision per prompt (20 draws, median 144 of 145 safe) still
 supports $\ge95\%$ in 17 of 20 draws.
 
@@ -220,8 +221,7 @@ bootstrap). Without NLI, unsafe deletions rose from \textbf{7 of 572 (1.2\%) to
 exact test, $p<10^{-6}$). Removing NLI saved only 4.5~J per prompt (95\% CI 2.7--6.5), about 2\% of total energy, so NLI is
 kept: it prevents over five times as many unsafe deletions.
 
-\para{Human verification and failures.} One annotator labeled a random sample of 154 test deletions with model
-labels hidden: 150 safe, 1 unsafe, 3 unsure (excluded), giving \textbf{99.3\%} precision (lower bound 96.9\%;
+\para{Human verification and failures.} One annotator labeled 154 random test deletions blind: 150 safe, 1 unsafe, 3 unsure (excluded), giving \textbf{99.3\%} precision (lower bound 96.9\%;
 $p=0.004$ against 95\%, $p=0.55$ against 99\%) and 98.0\% agreement with earlier labels. The unsafe pair differs
 only in capitalization (counting it safe: 151/151, lower bound 98.0\%). Of 6 unsafe test deletions on injected
 pairs, 2 were label noise and 3 were negation flips missed because another negative word remained (``do not
@@ -229,21 +229,22 @@ believe'' $\to$ ``do believe''): the polarity veto checks presence, not scope. F
 unchanged and is future work.
 
 \para{Token reduction.}
-\begin{table}[!htb]\centering\small
-\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\begin{table}[!htb]\centering
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
 \toprule
-Workload & Exact only & \textbf{EcoPrompt} & LLMLingua-2 @0.7 & Mean time: EcoPrompt / LLMLingua-2\\
+Workload & Exact only & \textbf{EcoPrompt} & LLMLingua-2 & Time (s)\\
 \midrule
-LongBench / SQuAD / Claude Code, natural & 0.35\% & \textbf{0.45\%} & 29.9\% & 0.17 s / 0.27 s\\
-Same prompts + inserted redundancy & 0.41\% & \textbf{3.70\%} & 30.0\% & 0.21 s / 0.30 s\\
-MS MARCO search results & 4.69\% & \textbf{6.26\%} & 29.6\% & 0.09 s / 0.12 s\\
-Multi-News & 0.49\% & \textbf{0.86\%} & 30.8\% & 0.15 s / 0.31 s\\
-Overlapping RAG chunks & 29.40\% & \textbf{29.50\%} & 29.8\% & 0.40 s / 0.78 s\\
+Benchmarks, natural & 0.35\% & \textbf{0.45\%} & 29.9\% & 0.17 / 0.27\\
+Benchmarks + redundancy & 0.41\% & \textbf{3.70\%} & 30.0\% & 0.21 / 0.30\\
+MS MARCO search & 4.69\% & \textbf{6.26\%} & 29.6\% & 0.09 / 0.12\\
+Multi-News & 0.49\% & \textbf{0.86\%} & 30.8\% & 0.15 / 0.31\\
+Overlapping RAG chunks & 29.40\% & \textbf{29.50\%} & 29.8\% & 0.40 / 0.78\\
 \bottomrule
-\end{tabular}}
-\caption{Table 2. Input-token reduction (cl100k proxy tokenizer; Claude's counts agree within $\pm0.5$
-points). EcoPrompt removed 66.9\% of the inserted safe redundancy. Times: mean seconds per prompt, same laptop
-GPU.}
+\end{tabular}
+\caption{Table 2. Input-token reduction (cl100k tokenizer, within $\pm0.5$ points of Claude's counts) on
+LongBench, SQuAD and Claude Code prompts (``benchmarks'') and retrieval sets; LLMLingua-2 at rate 0.7. Time:
+mean seconds per prompt, EcoPrompt / LLMLingua-2. EcoPrompt removed 66.9\% of inserted safe redundancy.}
 \end{table}
 Reduction tracks verifiable redundancy: the 30\% target is reached only on overlapping chunks, mostly by the
 exact stage, and the semantic stage adds a third on search results. News is redundant but not verifiably so:
@@ -258,7 +259,7 @@ RAG chunks (0.82 vs 0.40~s).
 is scored by token F1 and summaries by ROUGE-L; retention is $100\,Q_{\text{compressed}}/Q_{\text{original}}$
 with a paired-bootstrap 95\% CI.
 \begin{figure}[!htb]\centering
-\includegraphics[width=0.6\textwidth]{fig/fig_claude_retention.pdf}
+\includegraphics[width=0.54\textwidth]{fig/fig_claude_retention.pdf}
 \caption{Figure F. Answer-quality retention with Claude Opus 5.5. Dashed: no change; dotted: 95\% target.}
 \end{figure}
 Every CI includes 100\% except LongBench, a gain (103.0\%, CI 100.1--106.9). On overlapping chunks retention
@@ -280,9 +281,9 @@ prompts). The answering model costs 0.044~J per input token plus a large fixed c
 about 10\% on search results and news, where too little is removed to repay the checks. Break-even is about
 13\% token reduction with a 3B model, and it falls for larger models, whose per-token energy is higher.
 \begin{figure}[!htb]\centering
-\includegraphics[width=0.6\textwidth]{../../figures/fig_energy_measured.png}
-\caption{Figure G. Measured GPU energy per prompt without and with EcoPrompt (40 random prompts per workload),
-including EcoPrompt's own energy.}
+\includegraphics[width=0.54\textwidth]{../../figures/fig_energy_measured.png}
+\caption{Figure G. Measured GPU energy per prompt without and with EcoPrompt, including its own energy
+(40 random prompts per workload).}
 \end{figure}
 \para{Total energy, with and without NLI.} A second run measured EcoPrompt's energy \emph{plus} answering
 energy on each variant's output for 533 prompts of 68--6,000 tokens (paired, bootstrap 95\% CI). Under 300
@@ -337,8 +338,8 @@ the frozen models locally through a Model Context Protocol server with three too
 file to a new copy, savings report), a \texttt{/ecoprompt} command that shows each deletion beside the sentence
 it duplicates with its risk score, and a \texttt{/ecoprompt-gain} report. Prompts never leave the machine for
 compression, short inputs get exact deduplication only, and the ledger never stores text. Modes are \texttt{--mode eco} (default) and \texttt{--mode super}; in Eco the caller marks RAG
-context (\texttt{--rag}). Install with \path{/plugin marketplace add realpkim-gif/EcoPrompt}, then
-\path{/plugin install ecoprompt@ecoprompt}. Hooks cannot silently replace prompts [6], so compression is an
+context (\texttt{--rag}). Install with \texttt{/plugin marketplace add realpkim-gif/EcoPrompt}, then
+\texttt{/plugin install ecoprompt@ecoprompt}. Hooks cannot silently replace prompts [6], so compression is an
 explicit step the user reviews. Edward Tamas leads packaging
 and integration; Patrick Kim leads compression evaluation.
 
@@ -346,40 +347,37 @@ and integration; Patrick Kim leads compression evaluation.
 Consistent with the challenge rules [3,4], EcoPrompt deletes only verified redundant text, preserves
 instructions and reverts to the original when uncertain or high-stakes; users can disable it. Raw prompts are
 not retained and embeddings are released after use.
-Testing used public benchmarks and the team's own prompts (345 of 573 excluded by a privacy screen; only
-aggregates published). Any student pilot needs school approval and consent. Known harmful-error mode: negation
+Testing used public benchmarks and the team's own prompts (345 of 573 excluded by a privacy screen); any
+student pilot needs school approval and consent. Known harmful-error mode: negation
 scope (Section~3.4).
 
 \section{Research Supporting the Novel Approach}
 LLMLingua [2] and LLMLingua-2 [9] establish learned prompt compression; Sentence-BERT [5] supports
 embedding similarity; exact binomial tests, Clopper--Pearson bounds [20] and Brier scores [14] support the
-safety and calibration evaluation. Prompt caching [12] cuts repeated-prefix charges without deleting text.
-EcoPrompt adds verified semantic deduplication with a calibrated risk score, an auditable safety claim and
+safety and calibration evaluation. Prompt caching [12] cuts repeated-prefix charges without deleting text. EcoPrompt adds verified semantic deduplication with a calibrated risk score, an auditable safety claim and
 explicit overhead accounting (58\% $\to$ 99\% precision), and reports where simpler methods win: a tuned entailment threshold ranks as well as
 the learned score, and exact deduplication delivers most of the energy savings.
 
 \section{Learning Achievements}
-Patrick Kim led the machine learning research and mathematical design (semantic similarity, logistic
-regression, complexity); Edward Tamas led software engineering and Claude integration. We learned that
+Patrick Kim led the machine learning research and mathematics; Edward Tamas led software engineering and
+Claude integration. We learned that
 speeding up a small stage may not help (matching is 6.8\% of runtime), that a clean asymptotic proof can miss
 the measured crossover by an order of magnitude, that token savings overstate energy savings when per-call
 costs are fixed, that a striking result must be checked against an earlier run (our 61\% energy figure failed
 that check), and that small proxy models do not always transfer to Claude. We documented every deviation.
 
 \section{Next Steps}
-Our hardest open problem is making Super green, and it may not be fully solvable: every check costs
-electricity, and short or clean prompts have too little to remove; RAG is easy only because it repeats so much.
-Candidates, each re-tested for safety and energy: a smaller encoder such as MiniLM [8] (the encoder is 67\% of
-the time, but would capture less meaning), a cheap first pass that triggers the full check, data-center
-batching and reusing embeddings of shared documents; we expect these to shrink Super's overhead, not erase it. We will also measure energy with larger
-answering models (Qwen2.5-7B, then 70B on a data-center GPU) to test whether break-even falls with model size;
-detect RAG context automatically; repeat the total-energy run with the answering model alone on the GPU; add a
-second annotator; design a scope-aware negation veto; evaluate agent transcripts and larger retrieval sets; and
-study why repeated evidence helps multi-hop questions. At regionals, we will expand datasets and hardware
-coverage and seek approval for any school pilot.
+Our hardest problem is making Super green, which may not be fully solvable: every check costs electricity,
+short prompts have little to remove, and RAG is easy only because it repeats so much. We will test a smaller
+encoder such as MiniLM [8] (the encoder is 67\% of the time, but would capture less meaning), a cheap first pass
+that triggers the full check, data-center batching and embedding reuse, expecting to shrink Super's overhead,
+not erase it. We will also measure energy with larger models (Qwen2.5-7B, then 70B on a data-center GPU) to
+see whether break-even falls with model size; detect RAG context automatically; rerun total energy with the
+answering model alone on the GPU; add a second annotator; build a scope-aware negation veto; test agent
+transcripts and larger retrieval sets; study why repetition helps multi-hop questions; and, at regionals,
+expand datasets and hardware and seek approval for any school pilot.
 
 \section{References and Acknowledgements}
-\small
 [1] International Energy Agency. \emph{Key Questions on Energy and AI} (2026), executive summary and Table A.4.
 \url{https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary}\par
 [2] Jiang et al. \emph{LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models}
@@ -424,11 +422,9 @@ Binomial} (1934). Biometrika, 26(4), 404--413.\par
 Augmentation} (ICLR 2024). \url{https://arxiv.org/abs/2310.04408}\par
 [23] Li et al. \emph{Efficient Dynamic Clustering-Based Document Compression for Retrieval-Augmented-Generation}
 (Findings of EMNLP 2025). \url{https://aclanthology.org/2025.findings-emnlp.522/}\par\vspace{4pt}
-\normalsize
-Code, data processing, results and figures: \url{https://github.com/realpkim-gif/EcoPrompt} (experiments E00--E15
-with logs). Software: PyTorch, sentence-transformers, Transformers, LLMLingua-2, tiktoken, NVML, Anthropic SDK.\\
-AI-use disclosure: ChatGPT assisted with the original design, writing, mathematics, sources and figures.
-Claude (Claude Code, Claude Opus 5.5) implemented and ran the experiment pipeline, generated labels for
-training pairs, produced results figures, built the plugin and drafted the results text; Claude Opus 5.5 is
-also the evaluated downstream model. The team reviewed the results and is responsible for all claims.
+Code, data and results: \url{https://github.com/realpkim-gif/EcoPrompt} (experiments E00--E15).
+\textbf{AI use:} ChatGPT assisted with the original design, writing, mathematics, sources and figures. Claude
+Code (Claude Opus 5.5) implemented and ran the experiments, labeled training pairs, made results figures, built
+the plugin and drafted results text; Claude Opus 5.5 is also the evaluated model. The team reviewed all
+results and is responsible for all claims.
 \end{document}
