@@ -1,4 +1,4 @@
-# EcoPrompt — experimental results (first full run)
+# EcoPrompt — experimental results (E00–E15)
 
 All numbers below come from the scripts in `experiments/`. They are regenerated into
 [results/tables.md](results/tables.md) and [figures/](figures/), and each one is backed by a JSON file in
@@ -101,7 +101,7 @@ Honest reading:
 1. **Verification is what makes deletion safe.** Cosine alone at 0.90 deletes 42% wrongly. Vetoes plus an
    entailment check raise precision to about 0.98–0.99.
 2. **The learned score is not clearly better than a well-chosen fixed entailment threshold.** Feature
-   ablations show entailment alone has AUC 0.947, against 0.943 for all three features. What the learned
+   ablations show entailment alone has AUC 0.946, against 0.943 for all three features. What the learned
    rule adds is a calibrated probability and a principled threshold-selection procedure, not extra
    ranking power.
    **Convergent validation.** The two rules were chosen independently: logistic regression fitted on training
@@ -288,7 +288,7 @@ Other notes:
      Cosine itself costs only 6.8% of the time, so removing it could never save much; it would instead multiply
      the NLI work by about 100 to 3,000 times. This is why no "without cosine" ablation was run: the cost is
      already clear from these counts. Cosine likely saved time in general: it is what makes the NLI safety check
-     affordable at all. As a score inside the risk formula it adds little (entailment alone: AUC 0.947; all
+     affordable at all. As a score inside the risk formula it adds little (entailment alone: AUC 0.946; all
      three features: 0.943).
    - **Entailment is the actual safety check.** Removing it raises unsafe deletions on held-out pairs from 7 to
      46 (precision 98.8% → 93.3%; see §16).
@@ -527,6 +527,13 @@ of the answering model (Qwen2.5-3B-Instruct) on that variant's actual output tex
 output tokens, so only the input differs. Medians of 3 repetitions; paired per-prompt differences; bootstrap 95%
 CI (10,000 resamples). Nothing is modeled or assumed. Short and long prompts are both covered (68–6,000 tokens).
 
+> **Caveat found on Dec 19 (read before using this table).** In this run, original prompts over 5,000 tokens ran
+> about 3× slower per token (≈2.4 ms vs ≈0.8 ms) than shorter ones, and than the same 40 RAG prompts in E10
+> (1,006 J vs 323 J for the original). Nearly all RAG originals are over 5,000 tokens and their compressed
+> versions under, so the RAG (+61–67%) and overall (+16.9% / +26.0%) savings below are inflated. On the 482
+> prompts where every version is under 5,000 tokens: exact +1.9%, EcoPrompt −9.3%, no-NLI −7.2%; removing NLI
+> saves 4.9 J = 2.1%. The NLI comparison is between compressed variants and is unaffected. Use E10's 11% for RAG.
+
 Net energy saved vs sending the original prompt (positive = saves energy):
 
 | Prompt set | n | Median tokens | Exact dedup only | EcoPrompt with NLI | EcoPrompt without NLI | Removing NLI changes total by |
@@ -564,7 +571,7 @@ estimate of CPU energy does not change the ranking). The GPU's measured idle dra
 (64 W), which makes slower steps look more expensive; it affects all variants alike, since total (not
 idle-subtracted) energy is reported.
 
-## 10. Next steps
+## 17. Next steps
 
 1. Gate the semantic stage by prompt length and redundancy, so ordinary prompts pay only for exact deduplication
    (§16).
