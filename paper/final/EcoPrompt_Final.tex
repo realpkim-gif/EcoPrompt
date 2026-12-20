@@ -11,6 +11,8 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \captionsetup{labelformat=empty,font=normalsize,skip=4pt}
 \titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesection.\arabic{subsection}}{0.5em}{}
@@ -103,8 +105,12 @@ not a demonstrated advantage on our task; MiniLM [9] is a smaller alternative re
 Encode eligible sentences in batches; protect or split overlong segments to avoid truncation. Vectors are
 temporary local data, not Claude's KV cache.
 \begin{figure}[H]\centering
-\includegraphics[width=0.46\textwidth]{fig/figB.pdf}
-\caption{Figure B. Production pipeline. Hard vetoes and uncertain decisions retain the original sentence.}
+\input{fig/figB.tex}
+\caption{Figure B. Production pipeline. Two frozen transformers do the heavy work: MPNet turns each sentence
+into a vector, and the NLI cross-encoder checks entailment. The PCA branch runs only for inputs of at least
+2,000 sentences, which never occurred in our tests; its 64-number vectors only choose which kept sentences to
+compare, and every score that decides a deletion comes from the full 768-number vectors. Hard vetoes and
+uncertain decisions retain the original sentence.}
 \end{figure}
 
 \subsection{Verified semantic deduplication}
@@ -234,6 +240,15 @@ embeddings. For $n$ eligible sentences, project $u_i=W_k^\top(v_i-\mu)$ and norm
 references in $k$ dimensions, shortlist at most $h$ per sentence, and rescore in $d$ dimensions. Both
 branches retain identical safety checks and logistic-risk features. Shortlisting may miss a true nearest
 neighbor.
+
+\para{What PCA does and does not do.} PCA is only a search shortcut. The 64-number vectors are used to pick, for
+each candidate, the few kept sentences most worth comparing; they never enter the cosine screen, the vetoes, the
+NLI check or the risk score. Every cosine score that decides a deletion is recomputed from the full 768-number
+MPNet vectors, so PCA can change speed but not decisions, except when the shortlist misses the true closest
+sentence (it found it 99.7\% of the time with $h=4$). PCA also does not make the MPNet transformer cheaper:
+every sentence is still encoded at full size. Because the branch switches on only at 2,000 or more eligible
+sentences and our test prompts had at most 336, \textbf{every result in this paper uses full 768-number
+matching}; forcing PCA on produced identical deletions.
 
 \para{Complexity.} Let $M_j=\sum_i|R_{j,i}|$ be the number of cosine comparisons in branch $j$, where $j=0$
 denotes full matching and $j=1$ PCA. Let $J\le nh$ count full-dimensional rescoring, $q_j$ count verification
