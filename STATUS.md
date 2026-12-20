@@ -24,7 +24,7 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 | Are deletions safe? | 98.8% on 572 held-out deletions (lower bound 97.7%). Human labels: 150/151 safe; the one "unsafe" pair differs only in capitalization. 99% could not be certified; ≥ 95% is. |
 | Does answer quality hold? | With Claude Opus 5.5: yes on 6 of 7 sets (retention 99.7–103%). Overlapping RAG chunks fell 6.6%, the same as exact deduplication alone. |
 | How many tokens / how much money? | Tracks redundancy: ~0.5% on clean prompts, 6% on search results, 29% on overlapping RAG chunks (Claude cost −27.6%). |
-| Energy? | Measured end to end on 533 prompts: exact dedup alone saves 26% of total energy, full EcoPrompt 17%. Long redundant prompts save a lot (RAG chunks +61%); 300–3,000-token prompts cost 4–10% more; short prompts ±0.1%. |
+| Energy? | Saved only on long, repetitive inputs: overlapping RAG chunks 11% net (E10). 300–3,000-token prompts cost 4–10% more; short prompts ±0.1%. Exact dedup alone never costs energy. E14b's overall figures (26% / 17%, RAG +61%) are inflated by a long-prompt slowdown and are not used (RESULTS §16). Deployment rule: always exact dedup; semantic stage only on long, repetitive inputs. |
 | Is the logistic model needed? | Not for accuracy or speed. It matches a fixed threshold rule on 97.1% of decisions. Kept for its calibrated risk score. |
 | Is cosine needed? | Yes, for speed: without it NLI would need ~13,000 calls per prompt instead of ~7. |
 
@@ -32,7 +32,8 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 
 - **Safety (E14):** without NLI, unsafe held-out deletions rise from 7 to 46 (precision 98.8% → 93.3%).
   The ≥ 95% claim fails.
-- **Energy (E14b, fully measured):** removing NLI saves 4.5 J per prompt (95% CI 2.7–6.5), only 1.4% of total.
+- **Energy (E14b, fully measured):** removing NLI saves 4.5 J per prompt (95% CI 2.7–6.5), about 2% of total (1.4% against the inflated long-prompt baselines).
+- **E14b caveat (found Dec 19):** original prompts over 5,000 tokens ran ~3× slower per token than the same prompts in E10, inflating savings on long prompts. On the 482 prompts where every version is under 5,000 tokens: exact +1.9%, EcoPrompt −9.3%, no-NLI −7.2%. The NLI comparison (compressed vs compressed) is unaffected. Paper now reports E10's 11% for RAG chunks.
 - **Verdict:** NLI stays. The "eco" option is exact deduplication (`--mode exact`), which saves the most energy and
   deletes nothing unsafe. The no-NLI variant is kept only as an ablation (`Policy(kind="learned_noent")`).
 - **Runtime breakdown (E15):** embeddings 66.5%, NLI 25.4%, cosine 6.8%, cleanup 1.1%, logistic regression 0.16%.
