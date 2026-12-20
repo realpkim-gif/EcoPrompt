@@ -19,17 +19,22 @@ server = MCPServer(
 
 
 def _summary(r: dict, full: bool) -> dict:
-    keep = {k: r[k] for k in ("tokens_in", "tokens_out", "tokens_saved", "reduction_pct", "seconds", "skipped")}
+    keep = {k: r[k] for k in ("tokens_in", "tokens_out", "tokens_saved", "reduction_pct", "seconds", "skipped",
+                              "mode")}
     keep["semantic_deletions"] = r["semantic_deletions"] if full else len(r["semantic_deletions"])
     keep["exact_duplicates_removed"] = len(r["exact_duplicates_removed"])
-    if "estimated_energy_saved_Wh" in r:
-        keep["estimated_energy_saved_Wh"] = r["estimated_energy_saved_Wh"]
+    for k in ("estimated_energy_saved_Wh", "energy_note"):
+        if k in r:
+            keep[k] = r[k]
     return keep
 
 
 @server.tool()
-def compress_text(text: str, mode: str = "safe", show_deletions: bool = True) -> dict:
-    """Compress natural-language context. mode='safe' (verified semantic + exact dedup) or 'exact'.
+def compress_text(text: str, mode: str = "green", show_deletions: bool = True) -> dict:
+    """Compress natural-language context. mode='green' (default: exact duplicates only, never costs energy),
+    'rag' (verified semantic + exact dedup; use for retrieved RAG chunks that overlap) or 'cost-saver'
+    (verified semantic on any prompt: saves tokens and API cost but uses more total electricity on ordinary
+    prompts; use only when the user asks to minimize cost).
     Returns the compressed text plus token savings and (optionally) every deleted sentence with the kept
     sentence that covers it."""
     r = _compress(text, mode=mode)
@@ -37,7 +42,7 @@ def compress_text(text: str, mode: str = "safe", show_deletions: bool = True) ->
 
 
 @server.tool()
-def compress_file(path: str, output_path: str = "", mode: str = "safe") -> dict:
+def compress_file(path: str, output_path: str = "", mode: str = "green") -> dict:
     """Compress a UTF-8 text/markdown file. Writes the result to output_path (default: <name>.eco<ext>
     next to the input; the input is never overwritten) and returns savings and the deletions."""
     p = Path(path).expanduser()

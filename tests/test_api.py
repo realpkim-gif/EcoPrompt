@@ -19,3 +19,19 @@ def test_short_input_is_skipped(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "LEDGER", tmp_path / "ledger.jsonl")
     r = api.compress_text("Short. Short.", log=False)
     assert r["skipped"] and r["tokens_out"] == r["tokens_in"]
+
+
+def test_modes_and_old_names():
+    import pytest
+    assert api.resolve_mode("exact") == "green" and api.resolve_mode("safe") == "cost-saver"
+    assert api.resolve_mode("rag") == "rag"
+    with pytest.raises(ValueError):
+        api.resolve_mode("turbo")
+
+
+def test_default_mode_is_green(tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "LEDGER", tmp_path / "ledger.jsonl")
+    s = "The bridge opened to traffic in 1937 after four years of construction. "
+    r = api.compress_text(s * 3, min_tokens=0)
+    assert r["mode"] == "green" and r["semantic_deletions"] == [] and "energy_note" not in r
+    assert json.loads((tmp_path / "ledger.jsonl").read_text())["mode"] == "green"
