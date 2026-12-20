@@ -26,12 +26,14 @@ running the checks costs more energy than it saves.
 Measured token reduction: ~0.5% on clean documents, ~6% on web search results, ~30% on overlapping RAG
 chunks. Pick the mode:
 
-- `mode="green"` (default): exact duplicates only. Use for ordinary inputs; it never costs energy.
-- `mode="rag"`: full verified semantic deletion. Use for RAG context built from overlapping retrieved chunks,
-  where it saved 11% net energy.
-- `mode="cost-saver"`: full verified semantic deletion on any input. Use only when the user asks to minimize
-  tokens or API cost. On ordinary inputs it uses more total electricity than it saves (4-10% more, measured);
-  tell the user that (the tool returns an `energy_note`).
+- `mode="eco"` (default, best for the environment): removes exact duplicates from any input and runs the full
+  check only on RAG context. Pass `is_rag=true` for retrieved chunks or passages (overlapping chunks saved 11%
+  net energy).
+- `mode="super"` (maximum token and cost savings): runs the full check on every input. Use only when the user asks for super mode or to minimize tokens or
+  API cost. On non-RAG inputs it uses more total electricity than it saves (4-10% more, measured); tell the
+  user that (the tool returns an `energy_note`).
+
+Eco cannot detect RAG context by itself: you decide whether to pass `is_rag=true`.
 
 ## When NOT to use
 

@@ -20,11 +20,11 @@ candidate matching only where it is measured to help.
 
 Then `/ecoprompt <file>` or `/ecoprompt-gain`. See [ecoprompt-plugin/README.md](ecoprompt-plugin/README.md).
 Without Claude Code: `pip install "ecoprompt @ git+https://github.com/realpkim-gif/EcoPrompt"`, then
-`ecoprompt compress FILE --mode rag --show`.
+`ecoprompt compress FILE --rag --show`.
 
-Modes: `green` (default, exact duplicates only, never costs energy), `rag` (verified semantic deletion for RAG
-context; 11% net energy saved on overlapping chunks) and `cost-saver` (verified semantic deletion on any prompt;
-saves tokens and API cost but uses more total electricity on ordinary prompts).
+Modes: `eco` (default, best for the environment) removes exact duplicates from every prompt and runs the full
+check only on RAG context (`--rag`), where it saved 11% net energy on overlapping chunks; `super` (maximum token
+and cost savings) runs the full check on every prompt, but uses more total electricity on non-RAG prompts.
 
 ## Layout
 

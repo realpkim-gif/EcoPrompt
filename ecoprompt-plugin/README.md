@@ -8,7 +8,7 @@ Real output on a held-out MS MARCO search result
 ([input](../docs/showcase/sample_search_results.txt)):
 
 ```
-$ ecoprompt compress sample_search_results.txt -o sample_search_results.eco.txt --mode cost-saver --show
+$ ecoprompt compress sample_search_results.txt -o sample_search_results.eco.txt --mode super --show
 [ecoprompt] 1158 -> 851 tokens (-26.51%), 8 exact + 5 verified deletions
   - DELETED: The GDP per capita in The United States is $52,800 while in Canada it is $43,100.
     KEPT:    The GDP per capita in Canada is $43,100 while in The United States it is $52,800.
@@ -38,7 +38,7 @@ runs on the CPU.
 
 | You type / Claude does | What happens |
 |---|---|
-| `/ecoprompt <file> [green\|rag\|cost-saver]` | Compresses the file to `<file>.eco.<ext>`. It shows tokens saved and every deleted sentence next to the kept sentence that covers it. |
+| `/ecoprompt <file> [eco\|super]` | Compresses the file to `<file>.eco.<ext>`. It shows tokens saved and every deleted sentence next to the kept sentence that covers it. |
 | `/ecoprompt <pasted text>` | Same, for pasted text. |
 | `/ecoprompt-gain` | Shows tokens, dollars and estimated energy saved on this machine. |
 | automatic (skill) | Claude compresses long, repetitive context (search results, RAG chunks, several articles, logs) before using it. It skips code and short inputs. |
@@ -47,24 +47,24 @@ The same engine works without Claude Code:
 
 ```bash
 pip install "ecoprompt @ git+https://github.com/realpkim-gif/EcoPrompt"
-ecoprompt compress notes.txt -o notes.eco.txt --mode rag --show
+ecoprompt compress retrieved_chunks.txt -o retrieved_chunks.eco.txt --rag --show
 ```
 
 ```python
 from ecoprompt.api import compress_text
-r = compress_text(long_text, mode="rag")
+r = compress_text(retrieved_chunks, is_rag=True)          # eco mode (default)
 r["text"], r["tokens_saved"], r["semantic_deletions"]
 ```
 
 ## Modes
 
-| Mode | What it runs | Use it for | Energy |
+| Mode | Best for | What it runs | Energy |
 |---|---|---|---|
-| `green` (default) | Exact-duplicate removal only | Every prompt | Never cost energy in our measurements |
-| `rag` | Full verified semantic deletion | RAG context built from overlapping retrieved chunks | 11% net energy saved (measured) |
-| `cost-saver` | Full verified semantic deletion | Any long prompt, when API cost matters most | Saves tokens and cost (0.6–3.3% on ordinary prompts) and the data center processes fewer tokens, but EcoPrompt's own models used 4–10% more total electricity on ordinary prompts |
+| `eco` (default) | The environment: saving energy and cost where it counts | Exact duplicates removed from every prompt; the full check (MPNet + NLI + risk) only on RAG context (`--rag` / `is_rag=True`) | Never more energy than no compression; 11% net saved on overlapping RAG chunks (measured) |
+| `super` | Maximum token and API cost savings | The full check on every prompt | On ordinary prompts it saves 0.6–3.3% of cost and the data center processes fewer tokens, but EcoPrompt's own models used 4–10% more total electricity |
 
-`exact` and `safe` still work as old names for `green` and `cost-saver`.
+Eco does not detect RAG context by itself yet: you (or Claude) mark it. `safe` and `cost-saver` still work as
+earlier names for `super`.
 
 ## How it decides
 
@@ -97,8 +97,8 @@ Measured on held-out data:
 **Energy.** Removing exact duplicates is essentially free. The verified semantic checks run two small neural models.
 On a laptop GPU they cost about 14 J per prompt, so they pay for themselves in energy only when a lot is removed,
 as with RAG overlap (11% net energy saved, measured). Their main benefit is fewer billed tokens with a safety
-check. That is why `green` is the default and the semantic stage is meant for RAG context (`rag`); `cost-saver`
-runs it on any prompt when you care most about API cost. Inputs under 300 tokens
+check. That is why the default `eco` mode removes exact duplicates everywhere but runs the full check only on
+RAG context; `super` runs it on every prompt when you care most about API cost. Inputs under 300 tokens
 are skipped; change this with `ECOPROMPT_MIN_TOKENS`.
 
 ## Privacy

@@ -21,24 +21,24 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 LEDGER = Path(os.environ.get("ECOPROMPT_HOME", Path.home() / ".ecoprompt")) / "ledger.jsonl"
 MIN_TOKENS = int(os.environ.get("ECOPROMPT_MIN_TOKENS", "300"))   # below this, overhead > expected saving
 
-# Deployment modes (paper, Section 3.5):
-#   green       (default) exact duplicates only, on every prompt; uses no neural model and never cost energy.
-#   rag         full verified semantic stage; meant for RAG context built from overlapping retrieved chunks,
-#               the one workload where it saved net energy (11% measured).
-#   cost-saver  the same full semantic stage on any prompt. Saves tokens and API cost (0.6-3.3% on ordinary
-#               prompts), and the data center processes fewer tokens, but on ordinary prompts EcoPrompt's own
-#               models used more electricity than they saved (4-10% more total, measured).
-MODES = ("green", "rag", "cost-saver")
-ALIASES = {"exact": "green", "safe": "cost-saver"}          # names used before Dec 2026
-COST_SAVER_NOTE = ("cost-saver mode: on ordinary prompts EcoPrompt's own models use more electricity than the "
-                   "answering model saves (measured 4-10% more in total); estimated_energy_saved_Wh counts only "
-                   "the answering model.")
+# Deployment modes (paper, Section 3.5).
+#   eco    (default, best for the environment) removes exact duplicates from every prompt (no neural model,
+#          never cost energy) and runs the full check (MPNet + NLI + risk) only on RAG context, marked by the
+#          caller with is_rag=True: the workload where it saved net energy (11% on overlapping retrieved chunks).
+#   super  (maximum token and API cost savings) runs the full check on every prompt. On ordinary prompts it saves
+#          0.6-3.3% of cost and the data center processes fewer tokens, but EcoPrompt's own models used more
+#          electricity than they saved (4-10% more in total, measured).
+MODES = ("eco", "super")
+ALIASES = {"safe": "super", "cost-saver": "super"}          # earlier names
+SUPER_NOTE = ("super mode: on prompts that are not RAG context, EcoPrompt's own models use more electricity than "
+              "the answering model saves (measured 4-10% more in total); estimated_energy_saved_Wh counts only "
+              "the answering model.")
 
 
 def resolve_mode(mode: str) -> str:
     m = ALIASES.get(mode, mode)
     if m not in MODES:
-        raise ValueError(f"unknown mode {mode!r}; use one of {', '.join(MODES)}")
+        raise ValueError(f"unknown mode {mode!r}; use 'eco' (RAG context only) or 'super' (every prompt)")
     return m
 
 
@@ -54,22 +54,25 @@ def energy_model() -> dict:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def compress_text(text: str, question: str = "", mode: str = "green", min_tokens: int | None = None,
-                  log: bool = True) -> dict:
-    """mode: 'green' (exact duplicates only, default) | 'rag' (verified semantic + exact, for RAG context) |
-    'cost-saver' (verified semantic + exact on any prompt; saves cost, not energy). 'exact'/'safe' still work."""
+def compress_text(text: str, question: str = "", mode: str = "eco", is_rag: bool = False,
+                  min_tokens: int | None = None, log: bool = True) -> dict:
+    """mode: 'eco' (default) removes exact duplicates from every prompt and runs the full check only when
+    is_rag=True (retrieved RAG context) | 'super' runs the full check on every prompt (more token and cost savings,
+    but more total electricity on non-RAG prompts). 'safe' and 'cost-saver' are earlier names for 'super'.
+    Inputs under min_tokens get exact deduplication only. result['skipped'] says why the full check did not run."""
     mode = resolve_mode(mode)
     from .pipeline import Gate, Policy, compress
     from .tokens import count_tokens
     t0 = time.perf_counter()
     n = count_tokens(text)
     floor = MIN_TOKENS if min_tokens is None else min_tokens
-    if n < floor:
-        pol = Policy(kind="none")
-        skipped = f"under {floor} tokens: not worth the compute"
+    if mode == "eco" and not is_rag:
+        skipped = "eco mode: not RAG context, so exact duplicates only (mode='super' runs the full check)"
+    elif n < floor:
+        skipped = f"under {floor} tokens: exact duplicates only, the full check is not worth the compute"
     else:
-        pol = Policy(kind="exact") if mode == "green" else Policy(kind="learned", risk=_risk())
         skipped = ""
+    pol = Policy(kind="exact") if skipped else Policy(kind="learned", risk=_risk())
     res = compress(text, question, pol, Gate())
     deletions = []
     for d in res.decisions:
@@ -87,8 +90,8 @@ def compress_text(text: str, question: str = "", mode: str = "green", min_tokens
     em = energy_model()
     if em:
         out["estimated_energy_saved_Wh"] = round(out["tokens_saved"] / 1000 * em["wh_per_1k_input_tokens"], 5)
-    if mode == "cost-saver" and not skipped:
-        out["energy_note"] = COST_SAVER_NOTE
+    if mode == "super" and not skipped and not is_rag:
+        out["energy_note"] = SUPER_NOTE
     if log:
         _log(out)
     return out

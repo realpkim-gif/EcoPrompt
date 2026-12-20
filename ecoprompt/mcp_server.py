@@ -30,23 +30,24 @@ def _summary(r: dict, full: bool) -> dict:
 
 
 @server.tool()
-def compress_text(text: str, mode: str = "green", show_deletions: bool = True) -> dict:
-    """Compress natural-language context. mode='green' (default: exact duplicates only, never costs energy),
-    'rag' (verified semantic + exact dedup; use for retrieved RAG chunks that overlap) or 'cost-saver'
-    (verified semantic on any prompt: saves tokens and API cost but uses more total electricity on ordinary
-    prompts; use only when the user asks to minimize cost).
+def compress_text(text: str, mode: str = "eco", is_rag: bool = False, show_deletions: bool = True) -> dict:
+    """Compress natural-language context with the full verified pipeline. Set is_rag=True when the text is
+    retrieved RAG context (retrieved chunks or passages, especially overlapping ones). mode='eco' (default,
+    best for the environment) removes exact duplicates from any text and runs the full check only on RAG
+    context; mode='super' runs the full check on every prompt: maximum token and API cost savings, but more
+    total electricity on non-RAG prompts, so use it only when the user asks for super mode or to minimize cost.
     Returns the compressed text plus token savings and (optionally) every deleted sentence with the kept
     sentence that covers it."""
-    r = _compress(text, mode=mode)
+    r = _compress(text, mode=mode, is_rag=is_rag)
     return {"compressed_text": r["text"], **_summary(r, show_deletions)}
 
 
 @server.tool()
-def compress_file(path: str, output_path: str = "", mode: str = "green") -> dict:
+def compress_file(path: str, output_path: str = "", mode: str = "eco", is_rag: bool = False) -> dict:
     """Compress a UTF-8 text/markdown file. Writes the result to output_path (default: <name>.eco<ext>
     next to the input; the input is never overwritten) and returns savings and the deletions."""
     p = Path(path).expanduser()
-    r = _compress(p.read_text(encoding="utf-8"), mode=mode)
+    r = _compress(p.read_text(encoding="utf-8"), mode=mode, is_rag=is_rag)
     out = Path(output_path).expanduser() if output_path else p.with_name(p.stem + ".eco" + p.suffix)
     if out.resolve() == p.resolve():
         raise ValueError("output_path must differ from the input file")

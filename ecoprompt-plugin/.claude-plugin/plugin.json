@@ -1,7 +1,7 @@
 {
   "name": "ecoprompt",
   "version": "0.2.0",
-  "description": "Verified prompt compression for Claude: removes only sentences proven redundant (cosine + rule vetoes + entailment + calibrated risk), so RAG chunks, search results and logs cost fewer tokens. Modes: green (default, exact duplicates only), rag and cost-saver.",
+  "description": "Verified prompt compression for Claude: removes only sentences proven redundant (cosine + rule vetoes + entailment + calibrated risk), so RAG chunks, search results and logs cost fewer tokens. Modes: eco (default: exact duplicates everywhere, full check on RAG context) and super (full check on every prompt).",
   "author": { "name": "EcoPrompt authors", "url": "https://github.com/realpkim-gif/EcoPrompt" },
   "homepage": "https://github.com/realpkim-gif/EcoPrompt",
   "repository": "https://github.com/realpkim-gif/EcoPrompt",

@@ -1,4 +1,4 @@
-"""Command line:  ecoprompt compress FILE [-o OUT] [--mode green|rag|cost-saver] [--show]   |   ecoprompt report"""
+"""Command line:  ecoprompt compress FILE [-o OUT] [--mode eco|super] [--rag] [--show]   |   ecoprompt report"""
 import argparse
 import json
 import sys
@@ -10,10 +10,12 @@ def main(argv=None):
     c = sub.add_parser("compress", help="compress a text file (or - for stdin)")
     c.add_argument("file")
     c.add_argument("-o", "--out", help="write compressed text here (default: stdout)")
-    c.add_argument("--mode", default="green", choices=["green", "rag", "cost-saver", "exact", "safe"],
-                   help="green (default): exact duplicates only, never costs energy; rag: verified semantic "
-                        "deletion for RAG context; cost-saver: verified semantic deletion on any prompt (saves "
-                        "API cost, uses more total electricity on ordinary prompts). exact/safe are old names.")
+    c.add_argument("--mode", default="eco", choices=["eco", "super", "safe", "cost-saver"],
+                   help="eco (default, best for the environment): exact duplicates removed from every prompt, "
+                        "full check only on RAG context (pass --rag). super (maximum token and cost savings): full "
+                        "check on every prompt, but more total electricity on non-RAG prompts. safe/cost-saver "
+                        "are earlier names for super.")
+    c.add_argument("--rag", action="store_true", help="the input is retrieved RAG context (eco mode runs the full check on it)")
     c.add_argument("--min-tokens", type=int, default=None)
     c.add_argument("--show", action="store_true", help="print every deletion and why to stderr")
     c.add_argument("--json", action="store_true", help="print the full JSON result")
@@ -25,7 +27,7 @@ def main(argv=None):
         print(json.dumps(savings_report(), indent=2))
         return
     text = sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read()
-    r = compress_text(text, mode=a.mode, min_tokens=a.min_tokens)
+    r = compress_text(text, mode=a.mode, is_rag=a.rag, min_tokens=a.min_tokens)
     if a.json:
         print(json.dumps(r, indent=2, ensure_ascii=False))
         return
