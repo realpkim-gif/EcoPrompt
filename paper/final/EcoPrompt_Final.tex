@@ -58,11 +58,11 @@ prompt on six of seven test sets (retention 99.7--103.0\%); on heavily overlappi
 \textbf{Energy and deployment:} EcoPrompt's own models use electricity, so it is green only where it removes
 enough. On a laptop GPU with a small (3B) answering model, full EcoPrompt cut net energy 11\% on RAG context
 built from overlapping chunks, but used 4--10\% more on ordinary 300--3,000-token prompts, where it would still
-save a little API cost (0.6--3.3\%). Because our goal is less data-center electricity, the default \emph{Green} mode runs
-only exact deduplication, which never cost energy, and the \emph{RAG} mode adds the semantic stage for RAG
-context; we prove these never use more energy than no compression (Section~3.5). An opt-in \emph{Cost Saver}
-mode runs the semantic stage on any prompt for users who value API cost most: the data center processes fewer
-tokens, but total electricity rises. A green method for ordinary prompts is our first next step. An ablation shows that removing the NLI safety
+save a little API cost (0.6--3.3\%). EcoPrompt therefore has two modes. The default \emph{Eco} mode, best for
+the environment, removes exact duplicates from every prompt and runs the full check (MPNet and NLI) only on RAG
+context; we prove it never uses more energy than no compression (Section~3.5). \emph{Super} mode, for maximum
+token and API cost savings, runs the full check on every prompt: the data center processes fewer tokens, but
+total electricity rises 4--10\% on ordinary prompts. A green method for ordinary prompts is our first next step. An ablation shows that removing the NLI safety
 check would save only about 2\% of energy while raising unsafe deletions from 1.2\% to 6.7\%. \textbf{Novelty:} unlike token-level compressors, EcoPrompt deletes only redundancy it can verify and
 attaches an auditable statistical safety bound to its deletions. It is released as an open-source, opt-in
 Claude Code plugin.
@@ -434,30 +434,32 @@ Most of the energy saving comes from the nearly free exact-duplicate stage: at t
 verified semantic stage costs more energy than its extra token savings in every workload. Its value is
 safety-checked reduction of tokens and cost. \textbf{Deployment modes:}
 \begin{enumerate}
-\item \emph{Green} (default): exact deduplication on every prompt. It uses no neural model and never cost
-energy in our measurements.
-\item \emph{RAG}: adds the semantic stage (MPNet and NLI) for RAG context built from overlapping retrieved
-chunks, the one workload where it saved net energy (11\%). Even the top-10 web search passages of MS MARCO, a
-retrieval workload without overlapping chunks, did not repay the semantic stage.
-\item \emph{Cost Saver} (opt-in): the semantic stage on any prompt, for users whose priority is API cost. It
-cuts tokens and cost (0.6\% on clean documents and news, 3.3\% on web search results), and because our plugin
-runs EcoPrompt on the user's own machine, the data center processes fewer tokens: the answering model's energy
-fell 0.4--0.6\% on news and search prompts. EcoPrompt's own models used more than that, though, so total
-electricity rose 4--10\%: this mode moves a little work out of the data center rather than saving energy
-overall. It is therefore off by default, and the plugin tells the user its energy cost whenever it is used.
+\item \emph{Eco} (default; best for the environment, saving energy and cost where it counts): removes exact
+duplicates from every prompt, which uses no neural model and never cost energy in our measurements, and runs
+the full check (MPNet, NLI and the risk score) only on RAG context, where it saved net energy (11\% on
+overlapping retrieved chunks). The caller marks RAG context; the plugin does not yet detect it by itself.
+Even the top-10 web search passages of MS MARCO, a retrieval workload without overlapping chunks, did not
+repay the full check.
+\item \emph{Super} (maximum token and API cost savings, at the price of extra energy on ordinary prompts): runs
+the full check on every prompt. It cuts tokens and cost further (0.6\% on clean documents and news, 3.3\% on
+web search results), and because our plugin runs EcoPrompt on the user's own machine, the data center
+processes fewer tokens: the answering model's energy fell 0.4--0.6\% on news and search prompts. EcoPrompt's
+own models used more than that, though, so total electricity rose 4--10\%: Super moves a little work out of the
+data center rather than saving energy overall. It is therefore not the default, and the plugin tells the user
+its energy cost whenever it is used.
 \end{enumerate}
 \para{Gains versus losses per prompt.} In the same measured run (40 random prompts per workload), EcoPrompt
 saved 35.6~J net per overlapping-chunk prompt and cost 11.7~J per search-result prompt and 16.4~J per news
 prompt. In joules, one RAG prompt's saving is 3.0 times a search prompt's loss and 2.2 times a news prompt's
 loss, because RAG prompts are long and lose many tokens. The losses are smaller than the gain, but not
-negligible, which is why the semantic stage is not on by default. Even ungated, EcoPrompt saves
+negligible, which is why the full check is not the default for every prompt. Even ungated, EcoPrompt saves
 energy overall once RAG-style prompts make up a share $f>c/(s+c)$ of traffic, where $s$ is the per-prompt saving
 and $c$ the per-prompt loss: $f>25\%$ against search-like prompts and $f>32\%$ against news-like prompts on our
 hardware.
 
-\para{Proof that the Green and RAG modes never use more energy than no compression.} Let prompt $i$ have measured net
+\para{Proof that Eco mode never uses more energy than no compression.} Let prompt $i$ have measured net
 energy saving $\Delta_i(v)$ (answering energy removed minus EcoPrompt's own energy) under variant
-$v\in\{\text{exact},\text{semantic}\}$, and let $G$ be the prompts run in RAG mode (all others run in Green mode). The
+$v\in\{\text{exact},\text{semantic}\}$, and let $G$ be the RAG prompts, which get the full check (all others get exact deduplication). The
 total expected saving is
 \[ \mathbb{E}[\Delta]=\sum_{i\in G}\mathbb{E}[\Delta_i(\text{semantic})]+\sum_{i\notin G}\mathbb{E}[\Delta_i(\text{exact})]. \]
 (A1) Exact deduplication uses no neural model (under 1~ms of CPU) and only removes tokens, so
@@ -465,12 +467,12 @@ $\mathbb{E}[\Delta_i(\text{exact})]\ge0$; measured: $+0.0\%$ short questions, $+
 news, $+1.4\%$ search results. (A2) On long, repetitive inputs $\mathbb{E}[\Delta_i(\text{semantic})]>0$;
 measured: $+11.0\%$ net on overlapping chunks. Under A1 and A2 every term is non-negative, so
 $\mathbb{E}[\Delta]\ge0$, and $\mathbb{E}[\Delta]>0$ whenever $G$ is non-empty or any exact duplicate is removed.
-This rule also beats running the semantic stage everywhere (Cost Saver) in energy: the difference is
+Eco also uses no more energy than Super, which runs the full check everywhere: the difference is
 $\sum_{i\notin G}\big(\mathbb{E}[\Delta_i(\text{exact})]-\mathbb{E}[\Delta_i(\text{semantic})]\big)\ge0$, because
 the semantic stage saved less than exact deduplication on every ordinary workload we measured. $\square$
-\emph{Limits:} the proof holds only if RAG mode is used only on overlapping retrieved chunks. An ordinary prompt run in RAG mode costs up to
-20\% more energy (long documents without repetition cost 19.6\% more, which is why RAG mode requires repetition, not just
-length), and A1 and A2 were measured on one laptop GPU with a 3B answering model. The proof covers the Green and RAG modes; Cost Saver deliberately trades energy for cost and is outside it. We do not claim energy savings for ordinary prompts. Token count and API
+\emph{Limits:} the proof holds only if Eco's full check runs only on overlapping retrieved chunks. An ordinary prompt marked as RAG costs up to
+20\% more energy (long documents without repetition cost 19.6\% more, which is why RAG context must be repetitive, not just
+length), and A1 and A2 were measured on one laptop GPU with a 3B answering model. The proof covers Eco; Super deliberately trades energy for cost and is outside it. We do not claim energy savings for ordinary prompts. Token count and API
 cost remain resource proxies; provider server electricity was not measured directly.
 
 \subsection{Practical application and public deployment}
@@ -480,10 +482,10 @@ a Model Context Protocol server with three tools (compress text, compress a file
 report), a \texttt{/ecoprompt} command that shows each deletion with the sentence it duplicates and its risk
 score, and a \texttt{/ecoprompt-gain} report. Prompts are never sent to a separate compression service, inputs
 under 300 tokens are skipped, and the local ledger stores counts and the mode used, never text. The plugin
-implements the three modes of Section~3.5: Green is the default, the \texttt{/ecoprompt} command selects RAG for
-overlapping retrieved chunks, and Cost Saver runs only when the user asks for it, with a note on its energy
-cost. Detecting RAG context automatically, instead of relying on the user or Claude to choose the mode, is a
-next step.
+implements the two modes of Section~3.5 (\texttt{--mode eco}, the default, and \texttt{--mode super}). In Eco
+mode the caller marks RAG context (\texttt{--rag}); the \texttt{/ecoprompt} command does this for retrieved
+chunks, and Super runs only when the user asks for it, with a note on its energy cost. Detecting RAG context
+automatically, instead of relying on the user or Claude to mark it, is a next step.
 Installation:
 \texttt{/plugin marketplace add realpkim-gif/EcoPrompt}, then \texttt{/plugin install ecoprompt@ecoprompt}.
 The plugin passes Claude Code's plugin validator and installs cleanly in a fresh environment. Claude Code
@@ -520,12 +522,12 @@ earlier run before it is trusted (our 61\% energy figure did not survive that ch
 transfer to Claude. We documented every deviation from the original protocol and every failure we found.
 
 \section{Next Steps}
-Our first goal is a green method for ordinary prompts, so that Cost Saver also saves energy:
+Our first goal is a green method for ordinary prompts, so that Super also saves energy:
 test a smaller sentence encoder (the encoder is 67\% of EcoPrompt's time) and batched, server-side processing,
 and re-test each for safety and net energy. Measure energy with larger answering models (Qwen2.5-7B locally,
 then a 70B model on a data-center GPU) to test whether the break-even falls as model size grows, as per-token
-energy predicts. Detect RAG context automatically, so the RAG mode switches on without
-the user choosing it, and measure that the Green and RAG modes never cost net energy;
+energy predicts. Detect RAG context automatically, so Eco runs the full check without the
+user marking it, and measure that Eco never costs net energy;
 repeat the total-energy measurement with the answering model alone on the GPU to resolve the long-prompt
 slowdown; add a second annotator and label the remaining test, calibration and natural deletions; design a scope-aware
 negation veto on training data and re-test once; evaluate long agent transcripts and larger retrieval sets,
