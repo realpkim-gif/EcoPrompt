@@ -24,8 +24,14 @@ running the checks costs more energy than it saves.
 - The user asks to save tokens, cost or energy.
 
 Measured token reduction: ~0.5% on clean documents, ~6% on web search results, ~30% on overlapping RAG
-chunks. If the user's goal is energy rather than billed tokens, prefer `mode="exact"` unless the input is
-retrieval-style: the semantic checks cost energy and only pay off when a lot is removed.
+chunks. Pick the mode:
+
+- `mode="green"` (default): exact duplicates only. Use for ordinary inputs; it never costs energy.
+- `mode="rag"`: full verified semantic deletion. Use for RAG context built from overlapping retrieved chunks,
+  where it saved 11% net energy.
+- `mode="cost-saver"`: full verified semantic deletion on any input. Use only when the user asks to minimize
+  tokens or API cost. On ordinary inputs it uses more total electricity than it saves (4-10% more, measured);
+  tell the user that (the tool returns an `energy_note`).
 
 ## When NOT to use
 

@@ -1,4 +1,4 @@
-"""Command line:  ecoprompt compress FILE [-o OUT] [--mode safe|exact] [--show]   |   ecoprompt report"""
+"""Command line:  ecoprompt compress FILE [-o OUT] [--mode green|rag|cost-saver] [--show]   |   ecoprompt report"""
 import argparse
 import json
 import sys
@@ -10,7 +10,10 @@ def main(argv=None):
     c = sub.add_parser("compress", help="compress a text file (or - for stdin)")
     c.add_argument("file")
     c.add_argument("-o", "--out", help="write compressed text here (default: stdout)")
-    c.add_argument("--mode", default="safe", choices=["safe", "exact"])
+    c.add_argument("--mode", default="green", choices=["green", "rag", "cost-saver", "exact", "safe"],
+                   help="green (default): exact duplicates only, never costs energy; rag: verified semantic "
+                        "deletion for RAG context; cost-saver: verified semantic deletion on any prompt (saves "
+                        "API cost, uses more total electricity on ordinary prompts). exact/safe are old names.")
     c.add_argument("--min-tokens", type=int, default=None)
     c.add_argument("--show", action="store_true", help="print every deletion and why to stderr")
     c.add_argument("--json", action="store_true", help="print the full JSON result")
@@ -33,7 +36,9 @@ def main(argv=None):
     err = sys.stderr
     print(f"\n[ecoprompt] {r['tokens_in']} -> {r['tokens_out']} tokens (-{r['reduction_pct']}%), "
           f"{len(r['exact_duplicates_removed'])} exact + {len(r['semantic_deletions'])} verified deletions, "
-          f"{r['seconds']}s{'; ' + r['skipped'] if r['skipped'] else ''}", file=err)
+          f"{r['seconds']}s, mode {r['mode']}{'; ' + r['skipped'] if r['skipped'] else ''}", file=err)
+    if r.get("energy_note"):
+        print(f"[ecoprompt] note: {r['energy_note']}", file=err)
     if a.show:
         for d in r["semantic_deletions"]:
             print(f"  - DELETED: {d['deleted']}\n    KEPT:    {d['kept']}\n    cos={d['cosine']} "

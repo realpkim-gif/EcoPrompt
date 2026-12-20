@@ -34,7 +34,7 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
   The ≥ 95% claim fails.
 - **Energy (E14b, fully measured):** removing NLI saves 4.5 J per prompt (95% CI 2.7–6.5), about 2% of total (1.4% against the inflated long-prompt baselines).
 - **E14b caveat (found Dec 19):** original prompts over 5,000 tokens ran ~3× slower per token than the same prompts in E10, inflating savings on long prompts. On the 482 prompts where every version is under 5,000 tokens: exact +1.9%, EcoPrompt −9.3%, no-NLI −7.2%. The NLI comparison (compressed vs compressed) is unaffected. Paper now reports E10's 11% for RAG chunks.
-- **Verdict:** NLI stays. The "eco" option is exact deduplication (`--mode exact`), which saves the most energy and
+- **Verdict:** NLI stays. The "eco" option is exact deduplication (`--mode green`, the default since Dec 19), which saves the most energy and
   deletes nothing unsafe. The no-NLI variant is kept only as an ablation (`Policy(kind="learned_noent")`).
 - **Runtime breakdown (E15):** embeddings 66.5%, NLI 25.4%, cosine 6.8%, cleanup 1.1%, logistic regression 0.16%.
 - Paper updated: Figure I (measured energy), Figure R / Table R (runtime), NLI ablation, citation [22]
@@ -83,6 +83,6 @@ Building the paper PDF needs a LaTeX engine (we used `tectonic`): run it from `p
 1. A green method for ordinary prompts (smaller encoder, batched server-side processing), re-tested for safety and net energy. Make exact-only the plugin default and enable the semantic stage automatically for RAG context.
 2. Try a smaller sentence encoder (it is 67% of EcoPrompt's time) and re-run the safety test.
 3. Scope-aware negation veto.
-4. Energy with a larger answering model or datacenter counters.
+4. Measure energy with larger answering models (Qwen2.5-7B locally, then a 70B model on a data-center GPU) to test whether the break-even falls as model size grows, as per-token energy predicts.
 5. More human annotators.
 6. Paper placeholders still to fill: team leader, video link, Edward's school.
