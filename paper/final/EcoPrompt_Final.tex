@@ -250,6 +250,13 @@ every sentence is still encoded at full size. Because the branch switches on onl
 sentences and our test prompts had at most 336, \textbf{every result in this paper uses full 768-number
 matching}; forcing PCA on produced identical deletions.
 
+\begin{figure}[!htb]\centering
+\includegraphics[width=0.72\textwidth]{fig/fig_pca_flow.pdf}
+\caption{Figure C. How one candidate sentence is decided when the PCA branch is on. PCA only changes how the
+best match is found (steps 1--2: shortlist with 64-number vectors, then rescore with the full 768-number
+vectors); the safety decision (steps 3--6) is identical with or without PCA.}
+\end{figure}
+
 \para{Complexity.} Let $M_j=\sum_i|R_{j,i}|$ be the number of cosine comparisons in branch $j$, where $j=0$
 denotes full matching and $j=1$ PCA. Let $J\le nh$ count full-dimensional rescoring, $q_j$ count verification
 candidates, $V$ be per-candidate verification work, $f=3$ logistic features, and $C$ shared cleanup, encoding
