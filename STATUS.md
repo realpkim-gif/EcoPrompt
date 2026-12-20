@@ -24,7 +24,7 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 | Are deletions safe? | 98.8% on 572 held-out deletions (lower bound 97.7%). Human labels: 150/151 safe; the one "unsafe" pair differs only in capitalization. 99% could not be certified; ≥ 95% is. |
 | Does answer quality hold? | With Claude Opus 5.5: yes on 6 of 7 sets (retention 99.7–103%). Overlapping RAG chunks fell 6.6%, the same as exact deduplication alone. |
 | How many tokens / how much money? | Tracks redundancy: ~0.5% on clean prompts, 6% on search results, 29% on overlapping RAG chunks (Claude cost −27.6%). |
-| Energy? | Saved only on long, repetitive inputs: overlapping RAG chunks 11% net (E10). 300–3,000-token prompts cost 4–10% more; short prompts ±0.1%. Exact dedup alone never costs energy. E14b's overall figures (26% / 17%, RAG +61%) are inflated by a long-prompt slowdown and are not used (RESULTS §16). Deployment rule: always exact dedup; semantic stage only on long, repetitive inputs. |
+| Energy? | Saved only on long, repetitive inputs: overlapping RAG chunks 11% net (E10). 300–3,000-token prompts cost 4–10% more; short prompts ±0.1%. Exact dedup alone never costs energy. E14b's overall figures (26% / 17%, RAG +61%) are inflated by a long-prompt slowdown and are not used (RESULTS §16). Deployment rule (paper): exact dedup on every prompt; semantic stage only for RAG context built from overlapping chunks. On other prompts it saves a little cost (0.6–3.3%) but not energy, so it is disabled there. |
 | Is the logistic model needed? | Not for accuracy or speed. It matches a fixed threshold rule on 97.1% of decisions. Kept for its calibrated risk score. |
 | Is cosine needed? | Yes, for speed: without it NLI would need ~13,000 calls per prompt instead of ~7. |
 
@@ -80,7 +80,7 @@ Building the paper PDF needs a LaTeX engine (we used `tectonic`): run it from `p
 
 ## Next steps
 
-1. Gate the semantic stage by prompt length and redundancy, so ordinary prompts pay only for exact deduplication.
+1. A green method for ordinary prompts (smaller encoder, batched server-side processing), re-tested for safety and net energy. Make exact-only the plugin default and enable the semantic stage automatically for RAG context.
 2. Try a smaller sentence encoder (it is 67% of EcoPrompt's time) and re-run the safety test.
 3. Scope-aware negation veto.
 4. Energy with a larger answering model or datacenter counters.

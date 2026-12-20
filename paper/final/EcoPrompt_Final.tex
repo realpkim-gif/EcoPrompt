@@ -42,7 +42,10 @@ EcoPrompt is a lightweight, verified semantic deduplication system that reduces 
 language models (LLMs). It combines rule-based cleanup, exact duplicate removal, a frozen MPNet-base-v2
 sentence encoder, greedy cosine matching, hard rule vetoes, directional entailment and a learned logistic
 regression risk score; an optional adaptive PCA branch accelerates matching only where it is measured to help.
-We built and evaluated the full system on held-out data.
+We built and evaluated the full system on held-out data. We target retrieval-augmented generation (RAG), which
+pastes retrieved documents into each prompt: those documents make inference substantially more expensive [23]
+and often repeat one another [24]. In our tests RAG context was also where the most removable waste was (29\%
+of tokens, against 0.5--6\% for other inputs).
 \textbf{Safety:} 98.8\% of held-out deletions are safe (one-sided 95\% lower bound 97.7\%, $m=572$), against
 57.8\% for cosine-only deletion; human labels give 99.3\% (150/151, lower bound 96.9\%), and the single pair
 judged unsafe differs only in capitalization. The 99\% target could not be certified.
@@ -52,12 +55,13 @@ prompt on six of seven test sets (retention 99.7--103.0\%); on heavily overlappi
 \textbf{Savings:} reductions track verifiable redundancy: about 0.5\% of tokens on clean benchmark prompts,
 6\% on web search results and 29\% on overlapping retrieval chunks, where Claude API cost fell 27.6\%. The
 30\% token and 20\% cost targets are therefore met only on retrieval-style workloads.
-\textbf{Energy:} EcoPrompt's own models cost energy, so it saves energy only where it removes enough. On a
-laptop GPU with a small (3B) answering model, net energy fell 11\% on overlapping retrieval chunks but rose
-4--10\% on ordinary 300--3,000-token prompts; per prompt, the RAG saving (36~J) is two to three times the
-ordinary-prompt loss (12--16~J), and exact deduplication alone never cost energy. We therefore recommend a gated
-deployment, always running exact deduplication and the semantic stage only on long, repetitive inputs, and prove
-that it never uses more energy than no compression (Section~3.5). An ablation shows that removing the NLI safety
+\textbf{Energy and deployment:} EcoPrompt's own models use electricity, so it is green only where it removes
+enough. On a laptop GPU with a small (3B) answering model, full EcoPrompt cut net energy 11\% on RAG context
+built from overlapping chunks, but used 4--10\% more on ordinary 300--3,000-token prompts, where it would still
+save a little API cost (0.6--3.3\%). Because our goal is less data-center electricity, we enable the semantic
+stage only for RAG context and run exact deduplication, which never cost energy, on every prompt. We prove that
+this rule never uses more energy than no compression (Section~3.5); a green method for ordinary prompts is our
+first next step. An ablation shows that removing the NLI safety
 check would save only about 2\% of energy while raising unsafe deletions from 1.2\% to 6.7\%. \textbf{Novelty:} unlike token-level compressors, EcoPrompt deletes only redundancy it can verify and
 attaches an auditable statistical safety bound to its deletions. It is released as an open-source, opt-in
 Claude Code plugin.
@@ -66,7 +70,9 @@ Claude Code plugin.
 The International Energy Agency estimates worldwide data center electricity consumption at approximately
 485~TWh in 2025 and projects approximately 950~TWh by 2030, with electricity consumption at AI-focused
 facilities tripling over that period [1]. These infrastructure figures do not measure energy attributable to
-individual prompts.
+individual prompts. Retrieval-augmented generation (RAG) adds long retrieved documents to each prompt, which
+makes inference substantially more expensive [23], and those documents often repeat one another [24]; this
+repeated context is the waste EcoPrompt targets.
 \begin{figure}[H]\centering
 \includegraphics[width=0.66\textwidth]{fig/figA.pdf}
 \caption{Figure A. Left: redrawn from IEA (2026), Table A.4 [1]; 2030* is the Base Case projection. Right:
@@ -420,9 +426,12 @@ verified semantic stage costs more energy than its extra token savings in every 
 safety-checked reduction of tokens and cost. \textbf{Recommended deployment rule:}
 \begin{enumerate}
 \item Always run exact deduplication: it uses no neural model and never cost energy in our measurements.
-\item Run the semantic stage (MPNet and NLI) only on long, repetitive inputs such as retrieved chunks,
-retrieved documents and long transcripts.
-\item Skip it everywhere else.
+\item Run the semantic stage (MPNet and NLI) only on RAG context built from overlapping retrieved chunks, the
+one workload where it saved net energy (11\%).
+\item Disable it on every other prompt. There it would still cut API cost slightly (under 1\% on clean
+documents, 3.3\% on web search results), but it used 4--10\% more electricity, which works against our goal of
+reducing data-center electricity. We therefore give up this small cost saving. Even the top-10 web search
+passages of MS MARCO, a retrieval workload without overlapping chunks, did not repay the semantic stage.
 \end{enumerate}
 \para{Gains versus losses per prompt.} In the same measured run (40 random prompts per workload), EcoPrompt
 saved 35.6~J net per overlapping-chunk prompt and cost 11.7~J per search-result prompt and 16.4~J per news
@@ -460,7 +469,9 @@ a Model Context Protocol server with three tools (compress text, compress a file
 report), a \texttt{/ecoprompt} command that shows each deletion with the sentence it duplicates and its risk
 score, and a \texttt{/ecoprompt-gain} report. Prompts are never sent to a separate compression service, inputs
 under 300 tokens are skipped, an exact-only mode is available for energy-sensitive use, and the local ledger
-stores counts only, never text. Installation:
+stores counts only, never text. The current plugin runs the semantic stage when the user invokes it; making
+exact-only the default and enabling the semantic stage automatically for RAG context is our first next step.
+Installation:
 \texttt{/plugin marketplace add realpkim-gif/EcoPrompt}, then \texttt{/plugin install ecoprompt@ecoprompt}.
 The plugin passes Claude Code's plugin validator and installs cleanly in a fresh environment. Claude Code
 hooks cannot silently replace prompts, so compression is an explicit step the user reviews. Edward Tamas leads
@@ -496,7 +507,10 @@ earlier run before it is trusted (our 61\% energy figure did not survive that ch
 transfer to Claude. We documented every deviation from the original protocol and every failure we found.
 
 \section{Next Steps}
-Implement the deployment rule as an automatic gate in the plugin and measure that it never costs net energy;
+Our first goal is a green method for ordinary prompts, where EcoPrompt now saves a little cost but not energy:
+test a smaller sentence encoder (the encoder is 67\% of EcoPrompt's time) and batched, server-side processing,
+and re-test each for safety and net energy. Implement the RAG-only rule as the plugin default, with automatic
+detection of RAG context, and measure that it never costs net energy;
 repeat the total-energy measurement with the answering model alone on the GPU to resolve the long-prompt
 slowdown; add a second annotator and label the remaining test, calibration and natural deletions; design a scope-aware
 negation veto on training data and re-test once; evaluate long agent transcripts and larger retrieval sets,
@@ -547,7 +561,11 @@ Hierarchical Model} (2019). \url{https://arxiv.org/abs/1906.01749}\par
 \url{https://platform.claude.com/docs/en/build-with-claude/batch-processing}\par
 [21] Clopper and Pearson. \emph{The Use of Confidence or Fiducial Limits Illustrated in the Case of the
 Binomial} (1934). Biometrika, 26(4), 404--413.\par
-[22] Kusupati et al. \emph{Matryoshka Representation Learning} (NeurIPS 2022). \url{https://arxiv.org/abs/2205.13147}\par\vspace{4pt}
+[22] Kusupati et al. \emph{Matryoshka Representation Learning} (NeurIPS 2022). \url{https://arxiv.org/abs/2205.13147}\par
+[23] Xu, Shi and Choi. \emph{RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective
+Augmentation} (ICLR 2024). \url{https://arxiv.org/abs/2310.04408}\par
+[24] Li et al. \emph{Efficient Dynamic Clustering-Based Document Compression for Retrieval-Augmented-Generation}
+(Findings of EMNLP 2025). \url{https://aclanthology.org/2025.findings-emnlp.522/}\par\vspace{4pt}
 \normalsize
 Code, data processing, results and figures: \url{https://github.com/realpkim-gif/EcoPrompt} (experiments
 E00--E15, with logs and JSON results). Software: PyTorch, sentence-transformers, Hugging Face Transformers,
