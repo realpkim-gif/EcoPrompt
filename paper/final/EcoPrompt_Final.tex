@@ -142,6 +142,13 @@ The fitted model (PyTorch, L-BFGS, 989 rule-eligible training pairs) is
 higher similarity and entailment both lower risk. On held-out eligible pairs ($n=791$) its Brier score is
 0.043 (base rate 0.100), expected calibration error 0.067 and AUC 0.943.
 
+\para{One logistic regression.} EcoPrompt contains exactly one learned model of its own, this logistic
+regression; the encoder and NLI model are frozen and used as published. Cosine enters twice: first as the
+screen $s_i\ge\tau=0.51$, which is a calibrated threshold (Section~3.2), not a model, and then as one of the three
+inputs to the logistic regression. A second logistic regression, fitted on cosine and length only, exists
+solely for the NLI ablation in Section~3.4 and is never used to delete text; the feature ablations in
+Section~3.4 are likewise fitted only for comparison.
+
 \para{Roles of the components and where the time goes.} Figure R and Table R show measured preprocessing
 time on the 340 high-redundancy prompts (Section~3.4); the logistic score was timed directly (0.04~ms per call).
 \emph{Cosine similarity is for speed: it filters out the obvious cases so the expensive check runs rarely.}
@@ -306,7 +313,8 @@ one decision per prompt instead (20 random draws, median 144 of 145 safe) still 
 \para{Is the NLI model necessary? (ablation experiment)} We tested this directly: we built a second version of
 EcoPrompt with the NLI model removed and compared the two versions on the same held-out data.
 \begin{enumerate}
-\item \emph{Safety.} We refit the logistic model on cosine and length only, with the identical 989 training
+\item \emph{Safety.} We fitted a second logistic regression, used only for this experiment, on cosine and
+length only, with the identical 989 training
 pairs, regularization and calibration ladder. As a control, refitting the full model with the same code
 reproduced the published weights exactly, so any difference comes from removing NLI. Both versions then decided
 once, with frozen thresholds, on the same 1,773 held-out test pairs.
