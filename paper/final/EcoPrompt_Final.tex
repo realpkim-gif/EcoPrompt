@@ -42,7 +42,7 @@ Video: [public, password-free link]
 
 \section{Summary}
 EcoPrompt removes redundant sentences from large language model (LLM) prompts, but only when it can verify
-nothing is lost. It combines structure-aware cleanup, exact-duplicate removal, a frozen MPNet sentence
+nothing is lost. It combines exact-duplicate removal, a frozen MPNet sentence
 transformer, greedy cosine matching, hard rule vetoes, an NLI entailment transformer and one logistic
 regression risk score. We target retrieval-augmented generation (RAG), whose retrieved documents make inference
 substantially more expensive [22] and often repeat one another [23]; in our tests RAG context held the most
@@ -81,11 +81,9 @@ preserving answer quality, with less overhead than LLMLingua-2?
 
 \section{The Solution}
 \subsection{System architecture}
-\para{Structure-aware cleanup.} Inspired by LLMLingua's separate instruction, context and question fields
-[2], EcoPrompt uses the template Task --- Constraints --- Context --- Output format and protects
-instructions, code, quotations, output requirements and intentional repetition. It removes exact duplicate
-context with a hash table, keeping original order and text; ambiguous segments are kept, and no extra LLM call
-is made.
+\para{Cleanup.} EcoPrompt removes exact duplicate context with a hash table, keeping original order and text.
+Instructions, code and quotations are protected, ambiguous segments are kept, and no extra LLM call is made.
+
 \para{Sentence encoder.} Frozen \texttt{all-mpnet-base-v2} [7] (12 transformer layers, 768-dimensional
 vectors) encodes eligible sentences in batches; overlong segments are split or protected. Vectors are temporary local data.
 \begin{figure}[!htb]\centering

@@ -10,7 +10,7 @@
 
 % Left column: find the best match
 \node[box]       (prompt) {Original prompt};
-\node[box]       (clean)  [below=of prompt] {Structure-aware cleanup + exact-duplicate removal (hash table, no neural model)};
+\node[box]       (clean)  [below=of prompt] {Cleanup + exact-duplicate removal (hash table, no neural model)};
 \node[box]       (mode)   [below=of clean]  {Super mode, or Eco mode with RAG context?};
 \node[box]       (mpnet)  [below=4mm of mode] {\textbf{MPNet sentence transformer} (frozen, 12 layers): one 768-number vector per sentence};
 \node[box]       (match)  [below=of mpnet]  {Greedy cosine matching: closest kept sentence $j^*$, score $s$};
