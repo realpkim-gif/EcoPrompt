@@ -1,4 +1,5 @@
-"""EcoPrompt MCP server (stdio). Tools: compress_text, compress_file, savings_report.
+"""EcoPrompt MCP server (stdio). Tools: compress_text, compress_file, suggest_deletions, delete_chosen,
+savings_report.
 
 Runs fully locally: the frozen encoder / NLI models are downloaded once from Hugging Face, and no text ever
 leaves the machine. The ledger stores token counts only.
@@ -9,6 +10,7 @@ from mcp.server.mcpserver import MCPServer
 
 from .api import compress_text as _compress
 from .api import savings_report as _report
+from .review import apply_choices, suggest
 
 server = MCPServer(
     name="ecoprompt",
@@ -53,6 +55,27 @@ def compress_file(path: str, output_path: str = "", mode: str = "eco", is_rag: b
         raise ValueError("output_path must differ from the input file")
     out.write_text(r["text"], encoding="utf-8")
     return {"output_path": str(out), **_summary(r, True)}
+
+
+@server.tool()
+def suggest_deletions(path: str, mode: str = "eco", is_rag: bool = False) -> dict:
+    """Review mode, step 1: list the repeated sentences in a UTF-8 text file WITHOUT deleting anything. Show the list
+    to the user and let them pick; type 'exact' is a copy, 'reworded' says the same thing as already_said_in.
+    mode and is_rag work as in compress_text: eco looks for reworded repeats only when is_rag=True."""
+    return suggest(Path(path).expanduser().read_text(encoding="utf-8"), mode=mode, is_rag=is_rag)
+
+
+@server.tool()
+def delete_chosen(path: str, delete_ids: list[int], output_path: str = "") -> dict:
+    """Review mode, step 2: delete only the sentence ids the USER picked from suggest_deletions. Writes to
+    output_path (default: <name>.eco<ext>); the input is never overwritten."""
+    p = Path(path).expanduser()
+    out = Path(output_path).expanduser() if output_path else p.with_name(p.stem + ".eco" + p.suffix)
+    if out.resolve() == p.resolve():
+        raise ValueError("output_path must differ from the input file")
+    r = apply_choices(p.read_text(encoding="utf-8"), delete_ids)
+    out.write_text(r.pop("text"), encoding="utf-8")
+    return {"output_path": str(out), **r}
 
 
 @server.tool()

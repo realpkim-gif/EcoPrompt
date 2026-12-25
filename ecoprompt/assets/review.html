@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose what to delete</title>
+<style>
+:root{--bg:#f6f8f8;--card:#fff;--ink:#1d2729;--soft:#56666a;--line:#c9d1d6;--teal:#27656f;--tint:#e6f0f1;--sand:#9a5418;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a1c;--card:#1d2528;--ink:#e8eeef;--soft:#a3b2b6;--line:#3a474b;--teal:#7cc3ce;--tint:#22363a;--sand:#e8a56c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
+p{margin:0 0 14px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-top:20px}
+@media (max-width:800px){.cols{grid-template-columns:1fr}}
+.item{display:grid;grid-template-columns:24px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.item:has(input:checked){border-color:var(--teal);background:var(--tint)}
+.item input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal)}
+.kind{font-size:14px;font-weight:600;color:var(--teal)}.kind.reworded{color:var(--sand)}
+.said{font-size:15px;color:var(--soft);margin-top:4px}
+.text{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto}
+.text del{color:var(--soft);opacity:.75}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button{font:inherit;border:1px solid var(--teal);border-radius:6px;padding:7px 14px;background:transparent;color:var(--teal);cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--teal);color:var(--card)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Choose what to delete</h1>
+<p>Each sentence below seems to repeat one that stays. Nothing leaves this computer.</p>
+<div class="bar" role="group" aria-label="Mode"><button id="auto" type="button">Automatic</button><button id="mine" type="button">I choose</button><span id="hint"></span></div>
+<div class="bar"><strong id="count" aria-live="polite"></strong>
+<button id="none" type="button">Keep everything</button></div>
+<div class="cols">
+<section aria-labelledby="h-s"><h2 id="h-s">Suggested repeats</h2><p id="scope"></p><div id="list"></div></section>
+<section aria-labelledby="h-t"><h2 id="h-t">Your text</h2>
+<div class="bar"><button id="copy" class="main" type="button">Copy shortened text</button><button id="save" type="button">Save as file</button></div>
+<div id="text" class="text" tabindex="0"></div></section>
+</div>
+</main>
+<script>
+const D = /*DATA*/null, $ = id => document.getElementById(id), boxes = new Map();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const gone = i => boxes.has(i) && boxes.get(i).checked;
+const result = () => D.segments.filter((_, i) => !gone(i)).join("");
+let auto = false;
+function setMode(on) {
+  auto = on;
+  $("auto").setAttribute("aria-pressed", on); $("mine").setAttribute("aria-pressed", !on);
+  $("hint").textContent = on ? "Every repeat that passed the checks is deleted. Untick one to put it back." : "Only the sentences you tick are deleted.";
+}
+function draw() {
+  const picked = D.suggestions.filter(s => gone(s.id)), saved = picked.reduce((a, s) => a + s.tokens, 0);
+  $("count").textContent = `${picked.length} of ${D.suggestions.length} selected, about ${saved} of ${D.tokens_in} tokens saved`;
+  $("text").replaceChildren(...D.segments.map((t, i) => el(gone(i) ? "del" : "span", "", t)));
+}
+for (const s of D.suggestions) {
+  const row = el("label", "item"), box = el("input"), body = el("div");
+  box.type = "checkbox"; box.checked = s.selected; box.onchange = () => { if (auto) setMode(false); draw(); }; boxes.set(s.id, box);
+  body.append(el("div", "kind " + s.type, s.type === "exact" ? "Exact copy" : "Says the same thing in other words"), el("div", "", s.sentence));
+  if (s.type === "reworded") body.append(el("div", "said", "Already said in: " + s.already_said_in));
+  row.append(box, body); $("list").append(row);
+}
+if (!D.suggestions.length) $("list").append(el("p", "", "No repeats were found. Your text stays as it is."));
+$("auto").onclick = () => { boxes.forEach(b => b.checked = true); setMode(true); draw(); };
+$("mine").onclick = () => { if (auto) D.suggestions.forEach(s => boxes.get(s.id).checked = s.selected); setMode(false); draw(); };
+$("none").onclick = () => { boxes.forEach(b => b.checked = false); setMode(false); draw(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(result()); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Could not copy. Use Save as file"; }
+  setTimeout(() => $("copy").textContent = "Copy shortened text", 2500);
+};
+$("save").onclick = () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([result()], {type: "text/plain"})); a.download = "shortened.txt"; a.click();
+};
+$("scope").textContent = D.full_check ? "Checked for exact copies and reworded repeats." : "Checked for exact copies only.";
+if (D.auto) $("auto").click(); else { setMode(false); draw(); }
+</script>
+</body>
+</html>

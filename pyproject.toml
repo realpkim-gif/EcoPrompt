@@ -28,4 +28,4 @@ ecoprompt-mcp = "ecoprompt.mcp_server:main"
 packages = ["ecoprompt"]
 
 [tool.setuptools.package-data]
-ecoprompt = ["assets/*.json"]
+ecoprompt = ["assets/*.json", "assets/*.html"]

@@ -40,6 +40,7 @@ runs on the CPU.
 |---|---|
 | `/ecoprompt <file> [eco\|super]` | Compresses the file to `<file>.eco.<ext>`. It shows tokens saved and every deleted sentence next to the kept sentence that covers it. |
 | `/ecoprompt <pasted text>` | Same, for pasted text. |
+| `/ecoprompt-review <file> [eco\|super]` | Lists the repeats and asks which ones to delete. Only the ones you pick are removed. |
 | `/ecoprompt-gain` | Shows tokens, dollars and estimated energy saved on this machine. |
 | automatic (skill) | Claude compresses long, repetitive context (search results, RAG chunks, several articles, logs) before using it. It skips code and short inputs. |
 
@@ -48,6 +49,7 @@ The same engine works without Claude Code:
 ```bash
 pip install "ecoprompt @ git+https://github.com/realpkim-gif/EcoPrompt"
 ecoprompt compress retrieved_chunks.txt -o retrieved_chunks.eco.txt --rag --show
+ecoprompt review retrieved_chunks.txt --rag     # opens a page: tick what to delete, or switch to Automatic
 ```
 
 ```python
