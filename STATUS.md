@@ -28,7 +28,15 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 | Is the logistic model needed? | Not for accuracy or speed. It matches a fixed threshold rule on 97.1% of decisions. Kept for its calibrated risk score. |
 | Is cosine needed? | Yes, for speed: without it NLI would need ~13,000 calls per prompt instead of ~7. |
 
-## Latest work (Dec 18–19): can we drop the NLI transformer?
+## Latest work (Dec 25): AskWatt paper, review page and MiniLM
+
+- **Challenge entry:** `paper/askwatt/` merges EcoPrompt with our mentor's AskWatt draft (title page + 10 pages).
+- **Review page:** `ecoprompt review FILE [--rag] [--auto]` lists the repeats and lets the user choose what to delete.
+  `--auto` starts with every suggestion deleted. Plugin command: `/ecoprompt-review`.
+- **MiniLM (E16):** 60% less checker energy than MPNet. Equally safe at the same λ, but that needs new sentences to
+  confirm (RESULTS §17), so MPNet is still the released encoder.
+
+## Earlier work (Dec 18–19): can we drop the NLI transformer?
 
 - **Safety (E14):** without NLI, unsafe held-out deletions rise from 7 to 46 (precision 98.8% → 93.3%).
   The ≥ 95% claim fails.
@@ -45,11 +53,12 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 | Item | Location |
 |---|---|
 | Method code | `ecoprompt/` |
-| Experiments (run in order) | `experiments/e00`–`e15` |
+| Experiments (run in order) | `experiments/e00`–`e16` |
 | Results + caveats | `RESULTS.md`, `results/*.json`, `figures/` |
 | Day-by-day log | `docs/LAB_NOTEBOOK.md` |
 | Claims vs evidence | `paper/claims_revised.md` |
 | Final paper (LaTeX + PDF) | `paper/final/EcoPrompt_Final.tex`, `.pdf` |
+| Challenge entry, AskWatt (LaTeX + PDF) | `paper/askwatt/AskWatt.tex`, `.pdf` |
 | Claude Code plugin | `ecoprompt-plugin/` |
 
 ## Setting up on a new laptop
@@ -81,8 +90,8 @@ Building the paper PDF needs a LaTeX engine (we used `tectonic`): run it from `p
 ## Next steps
 
 1. A green method for ordinary prompts (smaller encoder, batched server-side processing), re-tested for safety and net energy. Detect RAG context automatically so Eco mode does not rely on the caller's `is_rag` flag.
-2. Try a smaller sentence encoder (it is 67% of EcoPrompt's time) and re-run the safety test.
+2. Confirm MiniLM at λ = 0.105 on new sentences, then switch the full check to it (RESULTS §17).
 3. Scope-aware negation veto.
 4. Measure energy with larger answering models (Qwen2.5-7B locally, then a 70B model on a data-center GPU) to test whether the break-even falls as model size grows, as per-token energy predicts.
 5. More human annotators.
-6. Paper placeholders still to fill: team leader, video link, Edward's school.
+6. AskWatt title page: team leader and video link.

@@ -571,11 +571,32 @@ estimate of CPU energy does not change the ranking). The GPU's measured idle dra
 (64 W), which makes slower steps look more expensive; it affects all variants alike, since total (not
 idle-subtracted) energy is reported.
 
-## 17. Next steps
+## 17. Can MiniLM replace MPNet? (e16)
+
+The encoder takes 67% of EcoPrompt's time, so E16 swaps `all-mpnet-base-v2` for the smaller `all-MiniLM-L6-v2` and
+repeats E04 (same splits, vetoes, entailment scores and calibration) and the E10 energy protocol. Outputs are in
+`results/minilm/`. The MPNet control reproduced 565/572 and all 340 E09 outputs exactly.
+
+| | Exact copies only | MPNet (released) | MiniLM |
+|---|---|---|---|
+| Checker GPU energy, overlapping RAG chunks (J per prompt) | ~0 | 37.0 | **14.6** (−60%) |
+| Net energy saved [95% CI] | **20.4%** [18.4, 22.3] | 12.8% [10.6, 15.0] | 18.3% [16.4, 20.4] |
+| Safe deletions, own calibrated λ | – | 565/572 (98.8%), λ = 0.105 | 680/699 (97.3%), λ = 0.5 |
+| Safe deletions, both at λ = 0.105 | – | 565/572 (98.8%) | 570/577 (98.8%) |
+
+**Caveats.**
+- MiniLM qualified only at the 0.95 calibration tier (MPNet: 0.975). The λ = 0.105 comparison was made after seeing
+  the test results, so it needs new sentences before MiniLM is released. The package still uses MPNet.
+- Energy covers 40 of the 60 overlapping-chunk prompts; 28 are also in E10's sample. The answering model used about
+  1.4× more energy than in E10, evenly across prompt lengths (cause unknown), so compare variants within this run only.
+  With E10's answering energy for the same 40 prompts, MiniLM would save 17.3% and MPNet 10.2%.
+- `energy_rows_search_partial.csv` is an earlier run on search results that was stopped early and is not used.
+
+## 18. Next steps
 
 1. Gate the semantic stage by prompt length and redundancy, so ordinary prompts pay only for exact deduplication
    (§16).
-2. Try a smaller sentence encoder (the encoder is 67% of EcoPrompt's time, §9) and re-run the safety test.
+2. Confirm MiniLM at λ = 0.105 on new sentences, then switch the full check to it (§17).
 3. Negation-scope veto (count- and scope-aware), designed on train and re-tested once.
 4. Measure energy with a larger answering model (or datacenter counters) to replace the §13 scenario.
 5. More human annotators for the test deletions (E11 used one).
