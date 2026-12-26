@@ -36,8 +36,9 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
   and suggests the lowest effort level that passed shared tests. One button switches Claude's level and another switches it
   back. The user presses Send. Version 0.5.0 deletes at the user's click, has Undo and Done, lists deletions at the bottom
   and always shows Claude's level. Version 0.5.1 always recommends a level: from the shared tests, or else from a simple rule
-  (short and easy-looking: low, otherwise stay). On 200 new questions written by Claude it gave low to 49 of 50 easy and
-  0 of 50 hard ones. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
+  (short and easy-looking: medium, otherwise stay). Since 0.5.2 it lowers only from High, Extra or Max, because low and
+  medium wrote almost the same number of tokens in the pilot. On 200 new questions written by Claude the rule lowered 49 of
+  50 easy and 0 of 50 hard ones. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
   that fill the message box worked (Dec 25).
 - **Download:** `askwatt-panel.zip` on the GitHub releases page, made by `askwatt-extension/build.py`.
 - **Website:** dropped as a product (Dec 25). `askwatt-web/` stays because the panel is built from its files.
