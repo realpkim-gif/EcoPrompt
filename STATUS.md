@@ -36,7 +36,7 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
   level that passed shared tests (MiniLM matching in the browser). No type of task has the 29 tests needed for automatic
   choice yet. Tested with a stand-in for Claude, and a first real message worked (Dec 25).
 - **Optional panel:** `askwatt-extension/` opens the same tool beside a real Claude chat, separately for each chat. The
-  user presses Send. A button lowers Claude's effort level and another sets it back (tested on a copy of Claude's menu). Tested in Edge on a stand-in page; Patrick opened and used it on claude.ai (Dec 25).
+  user presses Send. A button lowers Claude's effort level and another sets it back (Patrick confirmed lowering on claude.ai, Dec 25). Tested in Edge on a stand-in page; Patrick opened and used it on claude.ai (Dec 25).
 - **Full check:** deleting reworded repeats without asking stays in the research code: `/ecoprompt` and `/ecoprompt-review`.
 - **MiniLM (E16):** 60% less checker energy than MPNet. Equally safe at the same λ, but that needs new sentences to
   confirm (RESULTS §17), so MPNet is still the released encoder.
