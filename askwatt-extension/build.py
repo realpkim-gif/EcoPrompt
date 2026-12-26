@@ -1,10 +1,11 @@
-"""Build the browser panel from the website's own files, so the two cannot drift apart.
+"""Build the AskWatt side panel, and the zip that people download, from the shared page files in askwatt-web.
 
 Run from the repository root after askwatt-web/make_model.py: python askwatt-extension/build.py
-Then load askwatt-extension/build in the browser (see README.md).
+Load askwatt-extension/build in the browser to try it (see README.md). askwatt-panel.zip holds the same files.
 """
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -12,8 +13,9 @@ WEB, OUT = HERE.parent / "askwatt-web", HERE / "build"
 OUT.mkdir(exist_ok=True)
 for f in ("style.css", "app.js", "import.js", "repeats.js", "rules.js", "tasks.js", "match.js", "minilm-words.json", "minilm-layers.json"):
     shutil.copy(WEB / f, OUT)
-for f in ("manifest.json", "background.js", "content.js", "link.js", "panel.css"):
+for f in ("manifest.json", "background.js", "content.js", "link.js", "panel.css", "icon16.png", "icon48.png", "icon128.png", "THIRD-PARTY.txt"):
     shutil.copy(HERE / f, OUT)
+shutil.copy(HERE.parent / "LICENSE", OUT / "LICENSE.txt")
 
 html = (WEB / "index.html").read_text(encoding="utf8")
 
@@ -40,11 +42,21 @@ swap("<span>You, this week</span>", "<span>This chat, this week</span>")
 swap('    <button id="saved" hidden title="See what was deleted"></button>\n', "")
 swap("<span>This answer</span>", "<span>Last message</span>")
 swap('<div class="sum"><span>500', '<div class="sum only-site"><span>500')
-swap("<p>Tokens not written come from", '<p class="only-site">Tokens not written come from')
+swap(" If you press Try harder, the first answer counts against you.", "")
 swap(r'  <button id="openTasks">.*?</button>\n', "", True)
 swap("</aside>", '</aside>\n<button id="saved" title="See the last five deletions in this chat">Deleted text</button>\n<button id="openTasks" class="only-site"></button>\n'
      '<div id="offline" role="status" hidden><b>No Claude chat here</b>Open or reload a chat on claude.ai in this tab.</div>')
+swap('<aside id="save"', '''<details id="steps"><summary>How to use AskWatt</summary><ol>
+  <li>Write or paste your message here. If it is already in Claude's box, press <b>Get my text</b>.</li>
+  <li>Press <b>Reduce</b>, then click each repeat you want to delete.</li>
+  <li>If AskWatt suggests a lower effort level, you can switch Claude to it with one button.</li>
+  <li>Press <b>Put in chat</b>, then press Claude's own Send.</li></ol></details>
+
+<aside id="save"''')
 swap('<script src="app.js"></script>', '<script src="link.js"></script>')
 if "https://" in html:
     raise SystemExit("panel.html still loads something from the internet")
 (OUT / "panel.html").write_text(html, encoding="utf8", newline="\n")
+with zipfile.ZipFile(HERE / "askwatt-panel.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(OUT.iterdir()):
+        z.write(f, f.name)
