@@ -34,7 +34,8 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 - **Side panel:** `askwatt-extension/` is the product, a browser extension beside a real Claude chat, separate for each
   chat. It removes exact copies, suggests reworded repeats (MiniLM + rules, 92% safe on the E04 test pairs, user decides)
   and suggests the lowest effort level that passed shared tests. One button switches Claude's level and another switches it
-  back. The user presses Send. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
+  back. The user presses Send. Version 0.5.0 deletes at the user's click, has Undo and Done, lists deletions at the bottom
+  and always shows Claude's level, also when nobody has tested a similar question. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
   that fill the message box worked (Dec 25).
 - **Download:** `askwatt-panel.zip` on the GitHub releases page, made by `askwatt-extension/build.py`.
 - **Website:** dropped as a product (Dec 25). `askwatt-web/` stays because the panel is built from its files.

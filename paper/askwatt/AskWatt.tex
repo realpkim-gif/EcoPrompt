@@ -63,13 +63,13 @@ Video: [link]\par
 
 About half of U.S. adults now use AI chatbots \cite{pew}, and some of the electricity behind them goes to waste. Someone asks an AI tool to fix one sentence in an email, but the tool is still set to its strongest level from an earlier, harder task. Someone else pastes in a long report where the same paragraphs appear twice, and the AI reads all of it. In both cases a data center does extra work that helps no one. This is a national problem: data centers could use 11.8\% of all U.S. electricity by 2030 \cite{doe}.
 
-\textbf{Our solution.} AskWatt is a tool that helps anyone use AI with less waste, without having to know how AI works. First, it helps AI \textbf{read less}. It removes repeated sentences from the text that a person gives to the AI (the prompt), but only when it can verify that nothing is lost. This part grew out of our earlier program, EcoPrompt. Second, it helps AI \textbf{overthink less}. Volunteers test everyday tasks at different effort levels and put the results on a public list. When a new question is similar to a task on the list, AskWatt suggests the lowest level that has passed the tests, and one button switches to it.
+\textbf{Our solution.} AskWatt is a tool that helps anyone use AI with less waste, without having to know how AI works. First, it helps AI \textbf{read less}. It removes repeated sentences from the text that a person gives to the AI (the prompt), but only when it can verify that nothing is lost. This part grew out of our earlier program, EcoPrompt. Second, it helps AI \textbf{overthink less}. Volunteers test everyday tasks at different effort levels and put the results on a public list. When a new question is similar to a task on the list, AskWatt suggests the lowest level that has passed the tests, and one button switches to it. Both parts run in a free side panel next to the chat that a person already uses.
 
 \textbf{Results.} We have tested each part separately. A simple similarity check was right only 58\% of the time when it called a sentence a repeat. Our verified check was right 98.8\% of the time. On long overlapping passages it removed 29\% of the tokens (small pieces of text) and saved 11\% of the energy, even after counting its own. In a small pilot with five easy tasks, all 15 answers were correct, and the maximum setting used about twice as many tokens as the lower settings.
 
-\textbf{Novelty.} Tools that shorten prompts or choose a setting already exist, and we built upon them. AskWatt adds three things: it verifies each repeat before deleting it, it relies on shared tests that anyone can check, and it counts its own electricity. On ordinary prompts our full check used more energy than it saved, so we left it out of the final tool. Both parts run in a free side panel next to the chat that a person already uses, and the checking happens on their own computer. We did not find another tool that combines all of this.
-
 This project taught us that using AI responsibly includes using only as much of it as a task needs, and that a ``green'' tool has to be measured before anyone can call it green.
+
+\textbf{What this could save.} One wasted answer is tiny. Millions of them, every day, are not. By 2030, U.S. data centers could need 649 \emph{billion} kilowatt-hours a year, more than three times what they used in 2024 \cite{doe}. If using AI with less waste cut just \textbf{one percent} of that, it would free about 6.5 billion kilowatt-hours every year, enough to power more than \textbf{600,000 American homes} \cite{eia}. Nobody would have to give up AI or ask fewer questions. The AI would simply read less and overthink less, and AskWatt puts that one click away.
 
 \section{2. The Objective}
 
@@ -109,7 +109,7 @@ Our research question is: \textbf{can verified repeat removal and tested effort 
 
 \subsection{3.1 How AskWatt works}
 
-Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max effort. There is no long text to shorten, so AskWatt goes straight to the shared list. It finds that this type of question has already been tested and that a lower level gave the right answers. It suggests that level and shows how many tests it passed, and the user can switch with one button. If the user had also pasted in a long article, AskWatt would first remove repeated sentences, either automatically or after the user picks them. It would still compare only the \emph{question} with the list, because a long article would hide what the user is really asking. If nothing on the list is similar, AskWatt leaves the effort setting alone.
+Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max effort. There is no long text to shorten, so AskWatt goes straight to the shared list. It finds that this type of question has already been tested and that a lower level gave the right answers. It suggests that level and shows how many tests it passed, and the user can switch with one button. If the user had also pasted in a long article, AskWatt would first remove repeated sentences, either automatically or after the user picks them. It would still compare only the \emph{question} with the list, because a long article would hide what the user is really asking. If nothing on the list is similar, AskWatt says so and leaves the choice to the user.
 
 \begin{figure}[H]
 \centering
@@ -308,7 +308,7 @@ We tested the matching in a short Python program with sentences written for this
 
 \textbf{What it is.} AskWatt is a free browser extension that opens as a side panel next to a Claude chat. People keep their own account and chats. Anyone can download it from our project page and use it in Chrome or Edge on a computer.
 
-\textbf{How it works.} (1) The user presses the AskWatt button in Claude and types or pastes a prompt in the panel. (2) The panel highlights every exact copy (Figure~\ref{fig:review}). When the user presses ``Reduce'', it also marks reworded repeats with a dashed box, using MiniLM and the rules from Section 3.4 but not the second language model. On our test pairs, 92\% of these suggestions were safe (668 of 725), so the user decides. Clicking a repeat shows why it is there, and one button deletes them all. In \textbf{Automatic} mode, only exact copies are deleted right away, with an Undo button. (3) MiniLM compares the question with the shared list. If a similar task passed at a lower effort level, one button switches Claude to it, and another switches back. (4) ``Put in chat'' moves the prompt into Claude's message box, and the user presses Send. The panel then shows the estimated savings minus AskWatt's own work.
+\textbf{How it works.} (1) The user presses the AskWatt button in Claude and types or pastes a prompt in the panel. (2) The panel highlights every exact copy (Figure~\ref{fig:review}). When the user presses ``Reduce'', it also marks reworded repeats with a dashed box, using MiniLM and the rules from Section 3.4 but not the second language model. On our test pairs, 92\% of these suggestions were safe (668 of 725), so the user decides. The user clicks a repeat to see why it is there and can delete it at once, undo it, or press ``Done'' to keep the rest. In \textbf{Automatic} mode, exact copies are deleted without asking. (3) The panel shows Claude's effort level, and MiniLM compares the question with the shared list. If a similar task passed at a lower effort level, one button switches Claude to it, and another switches back. (4) ``Put in chat'' moves the prompt into Claude's message box, and the user presses Send. The panel then shows the estimated savings minus AskWatt's own work.
 
 The panel never presses Send and never copies Claude's answers. We tested it mostly on a copy of Claude's page. On the real site, the effort button worked, and so did the steps that fill the message box.
 
@@ -325,7 +325,7 @@ The panel never presses Send and never copies Claude's answers. We tested it mos
 \fill[red1!25, rounded corners=4pt] (0.35,0.2) rectangle (3.25,0.84);
 \node at (0.6,0.4) {\textbf{Delete all 8}};
 \draw[line1, rounded corners=4pt] (3.5,0.2) rectangle (5.75,0.84);
-\node at (3.75,0.4) {Keep all};
+\node at (3.75,0.4) {Done};
 \fill[note1, rounded corners=6pt] (10.8,0) rectangle (16.6,3.45);
 \node[text=white] at (11.1,2.93) {\textbf{Saves about 20 tokens}};
 \node[text=white] at (11.1,2.33) {Exact copy of a sentence};
@@ -342,15 +342,11 @@ The panel never presses Send and never copies Claude's answers. We tested it mos
 
 We cannot measure the electricity used by an AI company's servers, so for effort we use a published estimate of about 0.3 Wh for an answer of 500 tokens \cite{epoch}, or 0.0006 Wh per token written. In the pilot, max effort wrote about 61 more tokens per task than low effort, or about 0.04 Wh. If one million people used max effort for 10 simple questions every day, that would be about 130~MWh a year. For reading, Section 3.4 suggests a net saving of about 1,200~J, or 0.34~Wh, for each long overlapping prompt on a large model. One million such prompts a day would save about 120~MWh a year.
 
-\subsection{3.8 Research and development plan}
-
-We still have to answer four questions. (1) \emph{Do the two parts work together?} We will run the same prompts with neither part, each part alone, and both, and measure correct answers, tokens and energy. (2) \emph{What is the lowest level for each type of task?} We will test at least 29 easy and hard questions per type, with models from more than one company. (3) \emph{Can AskWatt notice hard or sensitive questions?} We will count right, missed and wrong matches on new questions. (4) \emph{Is it useful?} Volunteers will try it, and we will count how often they switch back to a higher level or restore a sentence. Our goal is to keep at least 95\% of the answer quality that people get without AskWatt. All our results so far are public: \url{https://github.com/realpkim-gif/EcoPrompt}.
-
 \section{4. Safety}
 
-\textbf{Wrong answers.} A lower level could give a wrong answer to a question that only looks simple. AskWatt never changes the level by itself. It shows how many tests the lower level passed, and the user presses a button to switch. The lower level stays on for later questions, so the panel shows a button to go back. Our goal is that a lower level is never suggested for health, legal or safety questions, but our first check missed some.
+\textbf{Wrong answers.} A lower level could give a wrong answer to a question that only looks simple. AskWatt never changes the level by itself. It shows how many tests the lower level passed, and the user presses a button to switch. If nobody has tested a similar question, it says so. The lower level stays on for later questions, so the panel shows a button to go back. Our goal is that a lower level is never suggested for health, legal or safety questions, but our first check missed some.
 
-\textbf{Lost information.} Removing the wrong sentence could change the meaning of a text. The panel deletes only exact copies by itself, always keeps the first one and shows every deletion. Reworded repeats are only suggestions. It starts in ``Suggest only'' mode, and ``Automatic'' has Undo.
+\textbf{Lost information.} Removing the wrong sentence could change the meaning of a text. The panel deletes only exact copies by itself, always keeps the first one and shows every deletion. Reworded repeats are only suggestions. It starts in ``Suggest only'' mode, and every deletion can be undone.
 
 \textbf{Privacy.} The matching and the removal of repeats run on the user's own computer. Drafts, deletions and savings are saved only in the user's own browser, and we receive nothing. Only what the user sends goes to Claude. The shared list contains only tasks written for testing, and a reviewer would check each new entry. When we tested with our own past prompts, we first removed any that might be private, and we published only totals.
 
@@ -395,7 +391,7 @@ Our first rules for blocking unsafe removals were also too strict and rejected 3
 
 \section{7. Next Steps}
 
-With three more weeks, we would first test the two parts together in the side panel (question 1). In the second week we would test 29 questions for one type of task and work on noticing hard and sensitive ones. In the third week, volunteers of different ages would try it.
+With three more weeks, we would first test the two parts together in the side panel. In the second week we would test 29 questions for one type of task and work on noticing hard and sensitive ones. In the third week, volunteers of different ages would try it.
 
 We also look forward to making AskWatt itself greener. We want to switch the full check to MiniLM once new sentences confirm that it is safe, so that one small model both matches questions and finds repeats. We also want to test short answers for simple questions, because each token that the AI writes costs much more than one that it reads.
 
@@ -409,6 +405,7 @@ We also want to put AskWatt in the browser stores, so that it installs with one 
 \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{pew} Pew Research Center. \emph{Americans and AI 2026} (2026). \url{https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026-chatbots-smart-devices-and-views-on-impact/}
 \bibitem{doe} Smith et al., Lawrence Berkeley National Laboratory. \emph{U.S. Data Center Energy Usage Report: 2025 Update} (2026). \url{https://doi.org/10.71468/P1RP4F}
+\bibitem{eia} U.S. Energy Information Administration. \emph{Electricity use in homes}. \url{https://www.eia.gov/energyexplained/use-of-energy/electricity-use-in-homes.php}
 \bibitem{openai} OpenAI. \emph{How much water and electricity does AI use?} (2026). \url{https://openai.com/index/how-much-water-and-electricity-does-ai-use/}
 \bibitem{dauner} Dauner and Socher. \emph{Energy costs of AI} (2025). \url{https://doi.org/10.3389/fcomm.2025.1572947}
 \bibitem{recomp} Xu, Shi and Choi. \emph{RECOMP} (2023). \url{https://arxiv.org/abs/2310.04408}
@@ -432,6 +429,8 @@ We also want to put AskWatt in the browser stores, so that it installs with one 
 \endgroup
 
 \textbf{Use of AI tools.} We used Claude and ChatGPT to help with this project, including the research, the code and the writing. Qwen2.5 made some of the practice sentences.
+
+\textbf{Our data.} Our code and results are public: \url{https://github.com/realpkim-gif/EcoPrompt}.
 
 \textbf{Acknowledgements.} We thank our Team Leader, Claudette Guy, and our mentors at Kean University, Daehan Kwak, PhD, Associate Professor, and Akhil Ageer, PhD student.
 

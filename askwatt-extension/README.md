@@ -18,9 +18,11 @@ School or work computers may not allow Developer mode.
 
 1. Press **AskWatt** by Claude's message box. The panel opens beside that chat.
 2. Write or paste your message in the panel. If you already typed it in Claude's box, press **Get my text**.
-3. Press **Reduce** and delete the repeats you don't need. Exact copies are pink. A dashed box only means about the same, so
-   read it first. If a similar task passed at a lower effort level than your chat uses, press **Use low effort** to change it
-   in Claude. It stays low until you press **Back to medium** (or whichever level you had).
+3. Press **Reduce**, click a repeat and press **Delete it**. It is gone at once, and **Undo** puts it back. **Done** closes the
+   suggestions without sending anything. A dashed box only means about the same, so read it first.
+   The panel always shows Claude's effort level. If a similar task passed at a lower level, press **Use low effort** to change
+   it in Claude. If nobody has tested a question like yours, the panel says so, and you can try one level lower. The level
+   stays until you press **Back to medium** (or whichever level you had).
 4. Press **Put in chat**, then press **Claude's own Send button**. The answer appears in your real chat.
 
 **Modes:** *Suggest only* (the start setting) leaves every choice to you. *Automatic* deletes exact copies when you put a
