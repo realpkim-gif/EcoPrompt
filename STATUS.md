@@ -33,7 +33,7 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 - **Challenge entry:** `paper/askwatt/` merges EcoPrompt with our mentor's AskWatt draft (title page + 10 pages).
 - **Website:** `askwatt-web/` is the product. It removes exact copies from every prompt and suggests the lowest effort
   level that passed shared tests (MiniLM matching in the browser). No type of task has the 29 tests needed for automatic
-  choice yet. Tested with a stand-in for Claude; real Claude replies there are not tested yet.
+  choice yet. Tested with a stand-in for Claude, and a first real message worked (Dec 25).
   The full check (reworded repeats) stays in the research code: `/ecoprompt` and `/ecoprompt-review`.
 - **MiniLM (E16):** 60% less checker energy than MPNet. Equally safe at the same λ, but that needs new sentences to
   confirm (RESULTS §17), so MPNet is still the released encoder.
