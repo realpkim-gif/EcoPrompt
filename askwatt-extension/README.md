@@ -25,7 +25,11 @@ School or work computers may not allow Developer mode.
    when the question is short and looks easy, and otherwise recommends staying where you are. The level stays until you
    press **Back to max** (or whichever level you had). On Medium there is no button, because low saved almost nothing more
    in our tests.
-4. Press **Put in chat**, then press **Claude's own Send button**. The answer appears in your real chat.
+4. Press **Put in chat**. AskWatt checks the effort level once more, and if another level is better it asks you first. Then
+   press **Claude's own Send button**. The answer appears in your real chat.
+
+**Start each message at max** (off by default): each message starts from Max, and AskWatt recommends less when less may be
+enough. Warning: Max can use 4 times or more of your Claude usage, and more electricity.
 
 **Modes:** *Suggest only* (the start setting) leaves every choice to you. *Automatic* deletes exact copies when you put a
 message in the chat, never reworded ones. *Off* leaves your text alone. Each chat has its own mode, draft, deletions and

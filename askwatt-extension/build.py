@@ -47,10 +47,12 @@ swap(r'  <button id="openTasks">.*?</button>\n', "", True)
 swap('    <section id="cuts" aria-label="What was deleted" hidden></section>\n', "")          # in the panel it opens at the bottom
 swap("</aside>", '</aside>\n<button id="saved" title="See the last five deletions in this chat">Deleted text</button>\n<section id="cuts" aria-label="What was deleted" hidden></section>\n<button id="openTasks" class="only-site"></button>\n'
      '<div id="offline" role="status" hidden><b>No Claude chat here</b>Open or reload a chat on claude.ai in this tab.</div>')
-swap('<aside id="save"', '''<details id="steps"><summary>How to use AskWatt</summary><ol>
+swap('<aside id="save"', '''<div id="topBox"><label><input type="checkbox" id="top" aria-describedby="topNote"> <b>Start each message at max</b></label>
+<p id="topNote"><b>Warning:</b> Max can use 4 times or more of your Claude usage, and more electricity. AskWatt starts from max, recommends less when less may be enough, and asks you before it changes anything. Savings from effort are not counted while this is on.</p></div>
+<details id="steps"><summary>How to use AskWatt</summary><ol>
   <li>Write or paste your message here. If it is already in Claude's box, press <b>Get my text</b>.</li>
   <li>Press <b>Reduce</b>, then click a repeat and choose <b>Delete it</b>. <b>Undo</b> puts it back, and <b>Done</b> closes the suggestions without sending anything.</li>
-  <li>AskWatt shows Claude's effort level. When less may be enough, one button lowers it.</li>
+  <li>AskWatt shows Claude's effort level. When less may be enough, one button lowers it. It checks once more when you press <b>Put in chat</b>.</li>
   <li>Press <b>Put in chat</b>, then press Claude's own Send.</li></ol></details>
 
 <aside id="save"''')

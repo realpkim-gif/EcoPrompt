@@ -92,8 +92,8 @@
   // ---------- Claude's effort level ----------
   const NAMES = { low: "Low", medium: "Medium", high: "High", extra: "Extra", max: "Max" };
   const models = () => document.querySelector('[data-testid="model-selector-dropdown"]');
-  // The button's label ends with the level, as in "Model: Opus 5.6 Medium". "" when Claude shows no level.
-  const effort = () => (models()?.getAttribute("aria-label") || "").match(/ (Low|Medium|High|Extra|Max)$/)?.[1].toLowerCase() || "";
+  // The button's label names the level, as in "Model: Opus 5.6 Medium" or "Model: Opus 5.6 Max 4× or more usage". "" when Claude shows no level.
+  const effort = () => (models()?.getAttribute("aria-label") || "").match(/ (Low|Medium|High|Extra|Max)(?= |$)/)?.[1].toLowerCase() || "";
   async function until(find) {
     for (let i = 0; i < 30; i++) { const x = find(); if (x) return x; await wait(50); }
   }
