@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AskWatt for Claude",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "A side panel for Claude chats. Delete repeated sentences and pick a lower effort level before you press Send.",
   "minimum_chrome_version": "125",
   "homepage_url": "https://github.com/realpkim-gif/EcoPrompt",

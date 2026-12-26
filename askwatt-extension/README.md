@@ -21,8 +21,8 @@ School or work computers may not allow Developer mode.
 3. Press **Reduce**, click a repeat and press **Delete it**. It is gone at once, and **Undo** puts it back. **Done** closes the
    suggestions without sending anything. A dashed box only means about the same, so read it first.
    The panel always shows Claude's effort level. If a similar task passed at a lower level, press **Use low effort** to change
-   it in Claude. If nobody has tested a question like yours, the panel says so, and you can try one level lower. The level
-   stays until you press **Back to medium** (or whichever level you had).
+   it in Claude. For other questions, a simple rule recommends low effort only when the question is short and looks
+   easy, and otherwise recommends staying where you are. The level stays until you press **Back to medium** (or whichever level you had).
 4. Press **Put in chat**, then press **Claude's own Send button**. The answer appears in your real chat.
 
 **Modes:** *Suggest only* (the start setting) leaves every choice to you. *Automatic* deletes exact copies when you put a
