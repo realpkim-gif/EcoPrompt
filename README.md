@@ -11,7 +11,13 @@ candidate matching only where it is measured to help.
 [results/tables.md](results/tables.md); figures in [figures/](figures/). Worked examples with screenshots:
 [docs/showcase/](docs/showcase/). Lab notebook: [docs/LAB_NOTEBOOK.md](docs/LAB_NOTEBOOK.md).**
 
-## Use it in Claude Code (plugin)
+## The product: the AskWatt website
+
+[askwatt-web/](askwatt-web/README.md) is a chat page for Claude with nothing to install. It highlights exact repeats in
+every prompt so you can delete them, and suggests the lowest effort level that passed shared tests. Both checks run in
+the browser. The paper is in [paper/askwatt/](paper/askwatt/AskWatt.pdf).
+
+## Research tools: the full check in Claude Code or Python
 
 ```
 /plugin marketplace add realpkim-gif/EcoPrompt
@@ -43,6 +49,7 @@ ecoprompt/            the method (importable package)
   api.py / cli.py     public API and `ecoprompt` command
   mcp_server.py       MCP server used by the Claude Code plugin
   assets/             frozen risk model + measured energy constant shipped with the package
+askwatt-web/          the AskWatt website: repeat removal, effort suggestions and a Claude chat (claude.ai artifact)
 ecoprompt-plugin/     Claude Code plugin (skill, /ecoprompt commands, MCP config)
 tools/                label_tool.py (blind human labelling), make_showcase.py (examples + screenshots)
 docs/                 showcase and lab notebook

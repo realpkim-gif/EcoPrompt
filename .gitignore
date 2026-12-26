@@ -231,3 +231,6 @@ data/prompts_public.csv
 prompts.csv
 logs/*_stdout.txt
 __pycache__/
+
+# MiniLM for the website, rebuilt by askwatt-web/make_model.py
+askwatt-web/minilm-*.json
