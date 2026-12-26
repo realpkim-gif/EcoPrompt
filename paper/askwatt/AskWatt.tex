@@ -313,6 +313,8 @@ We tested the matching in a short Python program with sentences written for this
 
 \textbf{How it works.} (1) The user types or pastes a prompt. (2) The website highlights every exact copy (Figure~\ref{fig:review}). Clicking one turns it red and explains why it is there, and the user can delete it or delete all of them at once. (3) MiniLM compares the question with the shared list, and the website suggests a lower effort level if a similar task passed. (4) Claude answers, and a panel shows the estimated savings minus AskWatt's own work. In \textbf{Automatic} mode, repeats are deleted right away, and a box shows what was deleted, with an Undo button. Steps 2 and 3 run inside the browser. The repeat finder matched our original program on 344 texts. We tested the website mostly with a stand-in for Claude, and a first real message also worked.
 
+\textbf{An optional panel.} Some people would rather stay in their normal Claude chat, so we also built a small browser extension. It opens AskWatt beside that chat and keeps separate settings and savings for each one. It puts the shortened message in Claude's message box, but the user always presses Send. We have tested it only on a stand-in page.
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\ui, inner sep=0pt, anchor=base west}]
@@ -341,7 +343,7 @@ We tested the matching in a short Python program with sentences written for this
 
 \subsection{3.7 Estimating the savings}
 
-We cannot measure the electricity used by an AI company's servers, so for effort we use a published estimate of about 0.3 Wh for an answer of 500 tokens \cite{epoch}, or 0.0006 Wh per token written. In the pilot, max effort wrote about 61 more tokens per task than low effort, or about 0.04 Wh. If one million people used max effort for 10 simple questions every day, that would be about 130~MWh a year. For reading, Section 3.4 suggests a net saving of about 1,200~J, or 0.34~Wh, for each long overlapping prompt on a large model. One million such prompts a day would save about 120~MWh a year. These are scenarios, not measurements, and people who already use the default setting would save almost nothing on effort. Each token that the AI writes costs much more than one that it reads, so we also plan to ask for a short answer to simple questions unless the user wants an explanation.
+We cannot measure the electricity used by an AI company's servers, so for effort we use a published estimate of about 0.3 Wh for an answer of 500 tokens \cite{epoch}, or 0.0006 Wh per token written. In the pilot, max effort wrote about 61 more tokens per task than low effort, or about 0.04 Wh. If one million people used max effort for 10 simple questions every day, that would be about 130~MWh a year. For reading, Section 3.4 suggests a net saving of about 1,200~J, or 0.34~Wh, for each long overlapping prompt on a large model. One million such prompts a day would save about 120~MWh a year. These are scenarios, not measurements, and people who already use the default setting would save almost nothing on effort.
 
 \subsection{3.8 Research and development plan}
 
@@ -398,7 +400,7 @@ Our first rules for blocking unsafe removals were also too strict and rejected 3
 
 With three more weeks, we would first test the two parts together on the website (question 1). In the second week we would test 29 questions for one type of task and work on noticing hard and sensitive ones. In the third week, volunteers of different ages would try it.
 
-We also look forward to making AskWatt itself greener. We want to switch the full check to MiniLM once new sentences confirm that it is safe, so that one small model both matches questions and finds repeats. We also want to test short answers for simple questions.
+We also look forward to making AskWatt itself greener. We want to switch the full check to MiniLM once new sentences confirm that it is safe, so that one small model both matches questions and finds repeats. We also want to test short answers for simple questions, because each token that the AI writes costs much more than one that it reads.
 
 We also want to connect the website to other chatbots, such as ChatGPT and Gemini. The public list needs a shared database and a budget. We would present it at a regional competition. Then we would invite people across the country, through libraries, schools and workplaces, to add tests, so the list becomes more useful as more people join.
 

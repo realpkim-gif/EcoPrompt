@@ -33,7 +33,8 @@ The owner decides who can open it, with **Share** on the page.
 ## Files
 
 `index.html` and `style.css` are the page, `app.js` runs it, `repeats.js` finds exact copies, `match.js` runs MiniLM,
-`tasks.js` is the shared list and `import.js` reads chats and plugins.
+`tasks.js` is the shared list and `import.js` reads chats and plugins. The [optional panel](../askwatt-extension/README.md)
+is built from these files, so run its `build.py` after changing them.
 
 The two MiniLM files (23 MB) are not in git. Make them before publishing the page:
 

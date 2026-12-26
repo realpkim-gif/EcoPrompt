@@ -1,0 +1,13 @@
+/* What changes when AskWatt is a panel beside a real chat: no chat of its own, one column */
+body{display:block;overflow-y:auto}
+#side,#veil,#menu,#showSave,#hideSave,#intro,#chat,main,#file,#web,.only-site{display:none!important}
+#page{overflow:visible}
+header{height:auto;padding:12px 14px 4px;flex-wrap:wrap;gap:2px 10px}header strong{font-size:20px;font-weight:800;color:var(--teal);width:100%}
+#one{font-size:13px;color:var(--soft);width:100%;margin:0}
+#text{min-height:120px;max-height:44vh}
+.pick{margin-left:0}#models{right:auto;left:0;width:260px}#models>button{display:none}
+#send{width:auto;border-radius:10px;padding:0 14px;margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+#save{position:static;width:auto;transform:none;visibility:visible;box-shadow:none;background:none;padding:4px 14px 18px}
+.sum{background:var(--tint)}
+#openTasks{margin:0 14px 14px}
+#offline{position:fixed;inset:0;z-index:20;background:var(--bg);padding:28px 20px}#offline b{display:block;font-size:20px;margin-bottom:6px}

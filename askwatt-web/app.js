@@ -1,5 +1,7 @@
 {
 const R = AskWattRepeats, I = AskWattImport, $ = id => document.getElementById(id);
+const LINK = window.AskWattLink;                     // set only in the browser panel, which works beside one real Claude chat
+const STORE = LINK ? `askwatt:${LINK.chat}` : "askwatt2";
 const box = $("text"), doc = $("doc"), pop = $("pop");
 const LIMIT = 240000, KEEP = 5;                     // bytes Claude can read at once; deletions kept in the archive
 const bytes = s => new TextEncoder().encode(s).length;
@@ -19,7 +21,7 @@ const modelName = id => MODELS.find(m => m[0] === id)?.[1];
 let S = { mode: "choose", look: "match", model: "claude-sonnet-5-6", effort: "medium", chats: [], cur: 0, plugins: [], cuts: [], tests: [], log: [] };
 let full = false;
 function keep() {
-  try { localStorage.askwatt2 = JSON.stringify(S); full = false; }
+  try { localStorage[STORE] = JSON.stringify(S); full = false; }
   catch { if (!full) say("This browser can't save more.", "Delete old chats to make room. This chat works until you close the page."); full = true; }
 }
 const fresh = () => ({ id: Date.now() + Math.random(), name: "", turns: [] });
@@ -160,16 +162,18 @@ async function match(text, from) {
   return null;
 }
 let tip = null, tipText = "", tipTimer;              // the suggestion for the text in the box; tip.use when the user took it
+const alone = m => m.auto && S.mode === "auto" && !LINK;   // chosen without asking; the panel cannot change Claude's own setting
 function hint() {
   const h = $("hint"); h.hidden = !tip || S.mode === "off" || !!busy;
   if (h.hidden) return;
   if (tip.careful) return h.replaceChildren(el("span", { textContent: "This may be a health, legal or safety question, so AskWatt leaves your effort level alone." }));
   const line = el("span"), tests = `${tip.right} of ${tip.tests} shared ${tip.tests === 1 ? "test was" : "tests were"} correct`;
-  if (tip.use) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), " will be used for this message.");
-  else if (tip.auto && S.mode === "auto") line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), ` will be chosen automatically. ${tests}.`);
-  else line.append(el("b", { textContent: `${NAME[tip.level]} effort may be enough.` }), ` Similar to “${tip.task}” (${tests}${tip.auto ? "" : `, and it needs ${NEED} to be chosen automatically`}).`);
+  if (tip.use) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), LINK ? " is counted for this message." : " will be used for this message.");
+  else if (alone(tip)) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), ` will be chosen automatically. ${tests}.`);
+  else line.append(el("b", { textContent: `${NAME[tip.level]} effort may be enough.` }), ` Similar to “${tip.task}” (${tests}${tip.auto || LINK ? "" : `, and it needs ${NEED} to be chosen automatically`}).`);
   h.replaceChildren(line);
-  if (!(tip.auto && S.mode === "auto")) h.append(el("button", { textContent: tip.use ? "Undo" : `Use ${tip.level} effort`, onclick: () => { tip.use = !tip.use; hint(); } }));
+  if (LINK && !tip.use) line.append(" Pick it in Claude's own menu.");
+  if (!alone(tip)) h.append(el("button", { textContent: tip.use ? "Undo" : LINK ? `I switched to ${tip.level}` : `Use ${tip.level} effort`, onclick: () => { tip.use = !tip.use; hint(); } }));
 }
 function look4() {                                   // a moment after the user stops typing
   clearTimeout(tipTimer);
@@ -298,7 +302,7 @@ async function ask(c, undoTurns, draft, images, plan = {}) {
     let level = plan.level || S.effort;
     if (!plan.level && S.mode !== "off") {           // a match that takes too long is skipped, and the user's own level stays
       const m = plan.tip !== undefined ? plan.tip : await Promise.race([match(mine.content, level), new Promise(r => setTimeout(r, 1500, null))]);
-      if (m?.level && (m.use || m.auto && S.mode === "auto")) { low = { level: m.level, from: level, type: m.type, right: m.right, tests: m.tests, auto: !m.use }; level = m.level; }
+      if (m?.level && (m.use || alone(m))) { low = { level: m.level, from: level, type: m.type, right: m.right, tests: m.tests, auto: !m.use }; level = m.level; }
       if (ctl.signal.aborted) throw { code: "cancelled" };
     }
     const r = await sample(list, { model: want, effort: level, cache: false, signal: ctl.signal, ...(web && { webSearch: true }), ...(images.length && { images }),
@@ -344,6 +348,10 @@ function send() {
   const content = box.value.trim() || (pics.length ? "What is in this picture?" : "");
   if (!content) return say("Write a message first.");
   if (bytes(content) > LIMIT) return say("Not sent.", WHY.prompt_too_large);
+  if (LINK) {                                        // the panel hands the text to the real chat, where the user presses Send
+    S.wait = { read: R.tokens(cut), wrote: tip?.use && tipText === box.value ? fewer(tip.type, S.effort, tip.level) : 0 }; keep();
+    say("Putting it in your chat…"); return LINK.put(content);
+  }
   const undoTurns = chat.turns, draft = box.value, images = pics, full = expand(content), plan = tip && tipText === box.value ? { tip } : {};
   chat.turns = chat.turns.slice(0, replaceFrom ?? undefined).concat({ role: "user", content, ...(full && { full }), ...(images.length && { pics: images.length }), ...(cut.length && { saved: R.tokens(cut) }) });
   if (!S.chats.includes(chat)) { S.chats.unshift(chat); S.cur = chat.id; }
@@ -445,9 +453,9 @@ $("taskCopy").onclick = async () => { try { await navigator.clipboard.writeText(
 
 // ---------- model menu ----------
 function models() {
-  $("model").firstElementChild.textContent = `${modelName(S.model)}, ${EFFORTS[S.effort].toLowerCase()} effort`;
+  $("model").firstElementChild.textContent = LINK ? `Your level: ${EFFORTS[S.effort].toLowerCase()}` : `${modelName(S.model)}, ${EFFORTS[S.effort].toLowerCase()} effort`;
   $("models").replaceChildren(...MODELS.map(([id, name, use]) => { const b = el("button", { onclick: () => { S.model = id; keep(); models(); menu(false); $("model").focus(); } }, el("b", { textContent: name }), el("small", { textContent: use })); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", id === S.model); return b; }),
-    el("p", { textContent: "Effort: how much Claude thinks. Less uses less energy." }), Object.assign(el("div", { className: "seg", id: "effort" }), { innerHTML: Object.entries(EFFORTS).map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("") }));
+    el("p", { textContent: LINK ? "Tell AskWatt which effort level this chat uses in Claude." : "Effort: how much Claude thinks. Less uses less energy." }), Object.assign(el("div", { className: "seg", id: "effort" }), { innerHTML: Object.entries(EFFORTS).map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("") }));
   seg("effort", S.effort, v => { S.effort = v; models(); tipText = ""; look4(); });
 }
 function menu(yes) { $("models").hidden = !yes; $("model").setAttribute("aria-expanded", yes); }
@@ -480,16 +488,29 @@ box.onpaste = e => {
   if (e.clipboardData.files.length) { e.preventDefault(); return add([...e.clipboardData.files]); }
 };
 
+// ---------- beside a real chat ----------
+if (LINK) {
+  chat.name = LINK.name;
+  $("send").title = "Put in chat"; $("send").setAttribute("aria-label", "Put in chat");
+  LINK.placed = ok => { if (ok) { clear(); S.draft = ""; keep(); } say(...ok ? ["It's in your chat.", "Check it, then press Claude's send button."] : ["Not moved.", "Click in Claude's message box, then try again."]); };
+  LINK.sent = () => { if (S.wait) record(S.wait); S.wait = null; keep(); say("Sent.", "Claude's answer appears in your chat."); };
+  LINK.taken = text => { editing(true); box.value = [box.value.trim(), text].filter(Boolean).join("\n\n"); box.oninput(); if (S.mode !== "off" && R.find(box.value).length) reduce(); };
+  LINK.hasText = yes => { $("take").hidden = !yes; };
+  $("take").onclick = LINK.take;
+  box.addEventListener("input", () => { S.draft = box.value; keep(); });
+}
+
 // ---------- start ----------
 function start(d) {
-  try { const old = JSON.parse(localStorage.askwatt || "{}"); Object.assign(S, { mode: old.mode || S.mode, look: old.look || S.look }, JSON.parse(localStorage.askwatt2 || "{}")); } catch {}
+  try { const old = JSON.parse(localStorage.askwatt || "{}"); Object.assign(S, { mode: old.mode || S.mode, look: old.look || S.look }, JSON.parse(localStorage[STORE] || "{}")); } catch {}
   if (d?.S && !S.chats.length) S = d.S;
   if (!modelName(S.model)) S.model = "claude-sonnet-5-6";
   chat = S.chats.find(c => c.id === S.cur) || chat;
-  if (d?.draft) box.value = d.draft;
+  if (d?.draft || LINK && S.draft) box.value = d?.draft || S.draft;
   look(S.look); seg("looks", S.look, look);
-  seg("modes", S.mode, v => { S.mode = v; if (v !== "off") look4(); hint(); say(...{ auto: ["Automatic:", "repeats are deleted for you, and effort levels that passed enough tests are chosen for you."], choose: ["Suggest only:", "AskWatt shows repeats and effort levels, and you decide."], off: ["Off:", "messages go to Claude unchanged."] }[v]); });
+  seg("modes", S.mode, v => { S.mode = v; if (v !== "off") look4(); hint(); say(...{ auto: ["Automatic:", LINK ? "repeats are deleted for you when you put a message in the chat." : "repeats are deleted for you, and effort levels that passed enough tests are chosen for you."], choose: ["Suggest only:", "AskWatt shows repeats and effort levels, and you decide."], off: ["Off:", "messages go to Claude unchanged."] }[v]); });
   models(); plugins(); taskTable(); savings(); draw(); bottom();
+  LINK?.ready();
 }
 const hot = window.claude?.hot;                      // keep everything when a new version of the page loads
 hot?.snapshot?.(() => ({ S: { ...S, chats: S.chats.map(c => c === busy?.chat ? { ...c, turns: c.turns.slice(0, -1) } : c) }, draft: box.value }));
