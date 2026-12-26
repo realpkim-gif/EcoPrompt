@@ -1,39 +1,56 @@
-# The AskWatt panel (optional browser extension)
+# The AskWatt side panel
 
-The [AskWatt website](../askwatt-web/README.md) is the main product and needs no installation. This panel is an extra for
-people who want to stay in their normal Claude chat. It adds an **AskWatt** button to claude.ai that opens the same tool
-beside the open chat.
+AskWatt opens beside your normal Claude chat and cuts wasted AI work. It finds repeated sentences before you send them, and
+suggests a lower effort level when a similar task passed our tests. It is free, and everything runs on your own computer.
+
+## Install (Chrome or Edge on a computer)
+
+1. [Download askwatt-panel.zip](https://github.com/realpkim-gif/EcoPrompt/releases/latest/download/askwatt-panel.zip).
+2. Unzip it into a folder that you will keep. On Windows, right-click it and choose **Extract All**.
+3. Open `chrome://extensions` (in Edge, `edge://extensions`) and turn on **Developer mode**.
+4. Click **Load unpacked** and pick the unzipped folder, the one with `manifest.json` in it.
+5. Open or reload [claude.ai](https://claude.ai). The **AskWatt** button is by the message box.
+
+To update, download the new zip, replace the files in the same folder and press the reload icon on the extensions page.
+School or work computers may not allow Developer mode.
 
 ## How it works
 
 1. Press **AskWatt** by Claude's message box. The panel opens beside that chat.
 2. Write or paste your message in the panel. If you already typed it in Claude's box, press **Get my text**.
-3. Press **Reduce** and delete the repeats you don't need. If a similar task passed at a lower effort level than
-   your chat uses, press **Use low effort** to change it in Claude. It stays low until you press **Back to medium**.
+3. Press **Reduce** and delete the repeats you don't need. Exact copies are pink. A dashed box only means about the same, so
+   read it first. If a similar task passed at a lower effort level than your chat uses, press **Use low effort** to change it
+   in Claude. It stays low until you press **Back to medium** (or whichever level you had).
 4. Press **Put in chat**, then press **Claude's own Send button**. The answer appears in your real chat.
 
-Each chat has its own mode, draft, deletions and savings. **Deleted text** at the bottom shows the last five deletions.
+**Modes:** *Suggest only* (the start setting) leaves every choice to you. *Automatic* deletes exact copies when you put a
+message in the chat, never reworded ones. *Off* leaves your text alone. Each chat has its own mode, draft, deletions and
+savings. **Deleted text** at the bottom shows the last five deletions.
 
-## Install (Chrome or Edge on a computer)
+## Good to know
 
-The panel is built from the website's files:
+- AskWatt never presses Send and never copies Claude's answers. Anthropic's terms do not allow controlling claude.ai
+  with a script, so the user stays in charge of every message.
+- It changes Claude's effort level only when you press the button, by clicking Claude's own menu. This needs Claude in
+  English. Claude's terms limit automated use and do not mention a button like this, so it never acts by itself.
+- It loads nothing from the internet and sends nothing to us. See the [privacy policy](PRIVACY.md).
+- The [shared task list](../askwatt-web/tasks.js) has only five kinds of task so far (grammar, percentages, translating,
+  converting units and sorting), with one test each. To add a test, open an
+  [issue](https://github.com/realpkim-gif/EcoPrompt/issues) with the task, the level, the tokens and whether it was right.
+- Reworded repeats are found by MiniLM plus the rules in `rules.js`, without the entailment model. On the E04 test pairs 92%
+  of the suggestions were safe (668 of 725). The cutoffs were chosen by hand. Texts over 200 sentences are checked only for
+  exact copies.
+- Savings are estimates from published numbers and our small pilot, not measurements.
+- A long text may become an attachment in Claude, as with a normal paste.
+- It does not work in the Claude desktop or phone apps. If Claude changes its website, the panel may need an update.
+- AskWatt is a student project and is not made or approved by Anthropic.
+
+## Build it yourself
 
 ```
 python askwatt-web/make_model.py
 python askwatt-extension/build.py
 ```
 
-Then open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the
-`askwatt-extension/build` folder. Reload any open Claude tabs.
-
-## Good to know
-
-- AskWatt never presses Send and never copies Claude's answers. Anthropic's terms do not allow controlling claude.ai
-  with a script, so the user stays in charge of every message.
-- It reads only the message box and your own sent messages, to see whether your text was sent. Everything stays in your
-  browser, and the panel loads nothing from the internet.
-- It changes Claude's effort level only when you press the button, by clicking Claude's own menu. This needs Claude in
-  English. Claude's terms limit automated use and do not mention a button like this, so it never acts by itself.
-- A long text may become an attachment in Claude, as with a normal paste.
-- It does not work in the Claude desktop or phone apps. If Claude changes its website, the panel may need an update.
-- Tested in Edge on a stand-in for claude.ai. It opens on the real site, but **Put in chat** is not confirmed there yet.
+This makes the `askwatt-extension/build` folder and `askwatt-panel.zip`. The model inside is described in
+[THIRD-PARTY.txt](THIRD-PARTY.txt).

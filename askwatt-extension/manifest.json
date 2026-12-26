@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
   "name": "AskWatt for Claude",
-  "version": "0.3.0",
-  "description": "Opens AskWatt beside your Claude chat. Delete repeats and check your effort level before you press Send.",
+  "version": "0.4.0",
+  "description": "A side panel for Claude chats. Delete repeated sentences and pick a lower effort level before you press Send.",
   "minimum_chrome_version": "125",
+  "homepage_url": "https://github.com/realpkim-gif/EcoPrompt",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
   "permissions": ["sidePanel"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Open AskWatt beside this Claude chat" },

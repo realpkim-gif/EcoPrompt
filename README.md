@@ -11,11 +11,11 @@ candidate matching only where it is measured to help.
 [results/tables.md](results/tables.md); figures in [figures/](figures/). Worked examples with screenshots:
 [docs/showcase/](docs/showcase/). Lab notebook: [docs/LAB_NOTEBOOK.md](docs/LAB_NOTEBOOK.md).**
 
-## The product: the AskWatt website
+## The product: the AskWatt side panel
 
-[askwatt-web/](askwatt-web/README.md) is a chat page for Claude with nothing to install. It highlights exact and
-reworded repeats so you can delete them, and suggests the lowest effort level that passed shared tests. Both checks run in
-the browser. An optional [browser panel](askwatt-extension/README.md) opens the same tool beside a normal Claude chat. The paper is in [paper/askwatt/](paper/askwatt/AskWatt.pdf).
+**[Install it](askwatt-extension/README.md)** in Chrome or Edge. AskWatt opens beside your normal Claude chat. It highlights
+exact and reworded repeats so you can delete them, and suggests the lowest effort level that passed shared tests. Everything
+runs in the browser, and you always press Send yourself. The paper is in [paper/askwatt/](paper/askwatt/AskWatt.pdf).
 
 ## Research tools: the full check in Claude Code or Python
 

@@ -234,3 +234,5 @@ __pycache__/
 
 # MiniLM for the website, rebuilt by askwatt-web/make_model.py
 askwatt-web/minilm-*.json
+# The side panel's download, made by askwatt-extension/build.py
+askwatt-extension/askwatt-panel.zip
