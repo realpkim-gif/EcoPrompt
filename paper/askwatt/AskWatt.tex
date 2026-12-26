@@ -19,7 +19,7 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
+\setlength{\parskip}{5pt}
 \setcounter{secnumdepth}{0}
 \setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
@@ -35,8 +35,8 @@
 \newcommand{\ui}{\fontfamily{phv}\fontsize{12}{14}\selectfont}
 
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-2.6ex plus -0.8ex minus -.2ex}{1.0ex plus .2ex}{\normalfont\Large\bfseries}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.2ex plus -0.8ex minus -.2ex}{0.7ex plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex plus -0.8ex minus -.2ex}{0.7ex plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.7ex plus -0.8ex minus -.2ex}{0.5ex plus .2ex}{\normalfont\large\bfseries}}
 \makeatother
 
 \begin{document}
@@ -178,7 +178,7 @@ Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max ef
 \caption{The AskWatt side panel next to a Claude chat (redrawn). The two buttons switch Claude to low effort and move the question into its message box, and the user presses Send. The savings are examples compared with max effort, for one and five such questions.}\label{fig:ui}
 \end{figure}
 
-\textbf{Matching a question.} A small, free AI model called MiniLM \cite{minilm} turns a sentence into a list of 384 numbers that represents its meaning. AskWatt compares two lists and gives a similarity score, which is close to 1 when the meanings are similar and close to 0 when they are unrelated. For example, ``Convert 5 miles to kilometers'' and ``Convert 3 miles to kilometers'' score 0.86. AskWatt never suggests a higher level than the one in use. A match needs a score of at least 0.55, which we chose by hand.
+\textbf{Matching a question.} A small, free AI model called MiniLM \cite{minilm} turns a sentence into a list of 384 numbers that represents its meaning. AskWatt compares two lists and gives a similarity score, which is close to 1 when the meanings are similar and close to 0 when they are unrelated. For example, ``Convert 5 miles to kilometers'' and ``Convert 3 miles to kilometers'' score 0.86. AskWatt never suggests a higher level than the one in use, unless ``Start at max'' is on (Section 3.6). A match needs a score of at least 0.55, which we chose by hand.
 
 \subsection{3.2 Overthink less: a pilot experiment}
 
@@ -278,7 +278,7 @@ Long text often repeats itself. This happens when someone pastes an email chain 
 
 \textbf{Why AskWatt is still green.} Our goal is to cut electricity use in \emph{data centers}, and AskWatt does its own work on the user's computer. Looking for exact copies took an estimated 0.1~J or less per prompt, while each removed token saves a large model about 0.8~J (see below). \textbf{One removed token pays for several checks.} Not every prompt has a repeat: we found exact copies in all 60 overlapping prompts, 51\% of search results and 25\% of news prompts, but in none of 97 short questions. The prompts with repeats easily pay for those without.
 
-\textbf{What about a large model like Claude?} Larger models do more calculations for each token, so each token we remove should save more. In one study, a 70-billion-parameter version of Llama~3 used about 17 times as much energy per answer as the 8-billion version, although they ran on different computers \cite{husom}. Our laptop model has 3 billion parameters. Anthropic does not publish Claude's size or energy use, so we cannot simply multiply our result. One published estimate for a large chatbot works out to about 0.8~J for each token read \cite{epoch}, or 18 times our laptop model. At that rate, shortening one overlapping prompt would save about 1,250~J, and the check would cost about 38~J. We did confirm the token savings: Claude Opus 5.5 counted 29\% fewer input tokens for these passages.
+\textbf{What about a large model like Claude?} Larger models do more calculations for each token, so each token we remove should save more. In one study, a 70-billion-parameter version of Llama~3 used about 17 times as much energy per answer as the 8-billion version, although they ran on different computers \cite{husom}. Anthropic does not publish Claude's size or energy use, so we cannot simply multiply our result. One published estimate for a large chatbot works out to about 0.8~J for each token read \cite{epoch}, or 18 times our 3-billion laptop model. At that rate, shortening one overlapping prompt would save about 1,250~J, and the check would cost about 38~J. We did confirm the token savings: Claude Opus 5.5 counted 29\% fewer input tokens for these passages.
 
 \textbf{Can the checker be greener?} The checker spends most of its time turning sentences into numbers with a model called MPNet (all-mpnet-base-v2). We replaced it with the smaller MiniLM, which AskWatt already uses to match questions, and repeated the safety test on the same 1,773 sentence pairs and the energy test on overlapping passages (Table~1).
 
@@ -308,11 +308,13 @@ We tested the matching in a short Python program with sentences written for this
 
 \subsection{3.6 The AskWatt side panel}
 
-\textbf{What it is.} AskWatt is a free browser extension that opens as a side panel next to a Claude chat. People keep their own account and chats. Anyone can download it from our project page and use it in Chrome or Edge on a computer.
+\textbf{What it is.} AskWatt is a free browser extension that opens as a side panel next to a Claude chat. Anyone can download it for Chrome or Edge.
 
-\textbf{How it works.} (1) The user presses the AskWatt button in Claude and types or pastes a prompt in the panel. (2) The panel highlights every exact copy (Figure~\ref{fig:review}). When the user presses ``Reduce'', it also marks reworded repeats with a dashed box, using MiniLM and the rules from Section 3.4 but not the second language model. On our test pairs, 92\% of these suggestions were safe (668 of 725), so the user decides. The user clicks a repeat to see why it is there and can delete it at once, undo it, or press ``Done'' to keep the rest. In \textbf{Automatic} mode, exact copies are deleted without asking. (3) The panel recommends an effort level. MiniLM compares the question with the shared list, and a simple rule covers the rest. If a similar task passed at a lower effort level, one button switches Claude to it, and another switches back. (4) ``Put in chat'' moves the prompt into Claude's message box, and the user presses Send. The panel then shows the estimated savings minus AskWatt's own work.
+\textbf{How it works.} (1) The user presses the AskWatt button in Claude and types or pastes a prompt in the panel. (2) The panel highlights every exact copy (Figure~\ref{fig:review}). When the user presses ``Reduce'', it also marks reworded repeats with a dashed box, using MiniLM and the rules from Section 3.4. On our test pairs, 92\% of these suggestions were safe (668 of 725), so the user decides. The user can delete a repeat at once, undo it, or press ``Done'' to keep the rest. In \textbf{Automatic} mode, exact copies are deleted without asking. (3) The panel recommends an effort level from the shared list or a simple rule. One button switches Claude to it, and another switches back. (4) ``Put in chat'' checks the effort level once more and waits for the user if another level is better. Then it moves the prompt into Claude's message box, and the user presses Send. The panel then shows the estimated savings minus AskWatt's own work.
 
-The panel never presses Send and never copies Claude's answers. We tested it mostly on a copy of Claude's page. On the real site, the effort button worked, and so did the steps that fill the message box.
+\textbf{Start at max.} We do not have enough tests yet to know when a question needs \emph{more} effort. An optional setting therefore starts every message from max, recommends less when a test or the simple rule supports it, and asks before any change. It is off by default and shows a warning, because max wrote about twice as many tokens as medium in our pilot.
+
+The panel never presses Send and never copies Claude's answers. We tested it mostly on a copy of Claude's page. On the real site, the effort button and the steps that fill the message box worked.
 
 \begin{figure}[H]
 \centering
@@ -375,7 +377,7 @@ Browser extensions \cite{cco,router} & Suggest or set a model and effort level b
 
 \textbf{What we added.} (1) \emph{Verified deletion:} every reworded repeat must pass the rules and the meaning check. This raised safe removals from 58\% to 98.8\%. (2) \emph{Tested effort levels:} a level must pass at least 29 different questions before we call it trusted. (3) \emph{Honest energy accounting:} a 2026 study of 28,421 API calls found that shorter prompts do not always save energy \cite{johnson}, so we count our own electricity and turn the checker off where it does not pay.
 
-\textbf{Open to the public.} Our code and results are free at \url{https://github.com/realpkim-gif/EcoPrompt}, and the shared list will be too. A person does not need to understand machine learning to use AskWatt.
+\textbf{Open to the public.} Our code and results are free at \url{https://github.com/realpkim-gif/EcoPrompt}, and the shared list will be too.
 
 \section{6. Learning Achievements}
 
@@ -393,11 +395,13 @@ Our first rules for blocking unsafe removals were also too strict and rejected 3
 
 \section{7. Next Steps}
 
-With three more weeks, we would first test the two parts together in the side panel. In the second week we would test 29 questions for one type of task and work on noticing hard and sensitive ones. In the third week, volunteers of different ages would try it.
+With three more weeks, we would first test the two parts together in the side panel. In the second week we would test 29 questions for one type of task, to learn when to lower \emph{and} when to raise the level. In the third week, volunteers of different ages would try it.
 
-We also look forward to making AskWatt itself greener. We want to switch the full check to MiniLM once new sentences confirm that it is safe, so that one small model both matches questions and finds repeats. We also want to test short answers for simple questions, because each token that the AI writes costs much more than one that it reads.
+\textbf{A greener AskWatt.} We want to switch the full check to MiniLM once new sentences confirm that it is safe. We also want to test short answers for simple questions, because writing a token costs much more than reading one.
 
-We also want to put AskWatt in the browser stores, so that it installs with one click, and make it work next to other chatbots, such as ChatGPT and Gemini. The public list needs a shared database and a budget. We would present it at a regional competition. Then we would invite people across the country, through libraries, schools and workplaces, to add tests, so the list becomes more useful as more people join.
+\textbf{Working inside AI apps.} A plugin inside Claude cannot edit a prompt before it is sent, so AskWatt works beside the chat. We hope Anthropic and other companies will give us permission to work directly in their apps. If possible, we will also expand to chatbots such as ChatGPT and Gemini, and to AI agents that do longer tasks.
+
+\textbf{Reaching more people.} We want to put AskWatt in the browser stores for a one-click install. The public list needs a shared database and a budget. We would present it at a regional competition, then invite libraries, schools and workplaces nationwide to add tests.
 
 \section{8. References and Acknowledgements}
 

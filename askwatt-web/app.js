@@ -149,7 +149,7 @@ function done() {                                    // leaves the suggestions; 
   say(deletedNow() || "Nothing deleted.", LINK ? "Nothing was sent. Keep editing, or press Put in chat when you are ready." : "Nothing was sent. You can edit or send your text."); box.focus();
 }
 const kept = () => { $("undo").hidden = !past.length; if (LINK) S.draft = box.value; keep(); };
-const forget = () => { past = []; entry = null; closed = true; $("undo").hidden = true; };     // the text changed, so the steps no longer fit
+const forget = () => { past = []; entry = null; closed = true; $("undo").hidden = true; settled = ""; moving = null; if (LINK) { $("check").hidden = true; $("send").disabled = false; } };     // the text changed, so the steps no longer fit
 // the newest deletion, with up to four older ones folded away
 function showCuts(jump) {
   const items = c => el("ul", {}, ...c.items.map(i => el("li", {}, i.text + " ", el("span", { textContent: `${i.save} tokens` }))));
@@ -209,15 +209,29 @@ async function match(text, from) {
 let tip = null, tipText = "", tipTimer;              // the suggestion for the text in the box; tip.use when the user took it
 const alone = m => m.auto && S.mode === "auto" && !LINK;   // chosen without asking; in the panel the user presses a button first
 // For questions unlike any tested task: a short one with no sign of hard work gets "medium", Claude's own default, anything else keeps its level. Rule chosen by hand.
-const HARD = /\b(pro(ve|of)|deriv\w*|debug\w*|code|coding|program\w*|script|function|algorithm|software|python|java\w*|sql|analy[sz]\w*|essay|thesis|report|research\w*|compar\w*|contrast|evaluat\w*|critique|assess\w*|design\w*|strateg\w*|plan\w*|step.by.step|optimi[sz]\w*|solve|equation\w*|integral\w*|theorem|probabilit\w*|statistic\w*|physics|chemistry|invest\w*|financ\w*|mortgage|compound\w*|explain|why|justify|argu\w*|every|each|all|both|then|after|before|if|unless|without|exactly|respectively)\b|```|https?:/i;
+const HARD = /\b(pro(ve|of)|deriv\w*|debug\w*|code|coding|program\w*|script|function|algorithm|software|python|java\w*|sql|analy[sz]\w*|essay|thesis|report|research\w*|compar\w*|contrast|evaluat\w*|critique|assess\w*|design\w*|strateg\w*|plan\w*|step.by.step|optimi[sz]\w*|solve|equation\w*|integral\w*|theorem|probabilit\w*|statistic\w*|physics|chemistry|apps?|games?|websites?|build\w*|3d|invest\w*|financ\w*|mortgage|compound\w*|explain|why|justify|argu\w*|every|each|all|both|then|after|before|if|unless|without|exactly|respectively)\b|```|https?:/i;
 const simple = text => { const t = text.trim(); return t.split(/\s+/).length <= 20 && !t.includes("\n") && (t.match(/\d[\d.,]*/g) || []).length <= 2 && !HARD.test(t); };
+// The level for this message. Without "Start at max" it is never above Claude's own level. With it, each message starts from max.
+const from4 = () => LINK && S.top ? "max" : S.effort;
+function goal(m, text, at) {
+  if (!at || !S.top && ["low", "medium"].includes(at)) return at;
+  const top = S.top ? "max" : at;
+  return m?.careful ? top : m ? (HARD.test(question(text)) ? top : m.level) : simple(text) ? "medium" : top;
+}
 function hint() {
-  const h = $("hint"), low = LINK && S.back;        // low: the panel lowered this chat, and it stays low until the user goes back
+  const h = $("hint"), low = LINK && S.back && !S.top;        // low: the panel lowered this chat, and it stays low until the user goes back
   h.hidden = !low && (!tip && !LINK || S.mode === "off") || !!busy;
   if (h.hidden) return;
   const use = level => el("button", { textContent: `Use ${level} effort`, onclick: () => LINK.change(level) });
   if (low) return h.replaceChildren(el("span", {}, el("b", { textContent: `${NAME[S.effort]} effort` }), " is on in Claude for your next messages too. Go back for harder questions."),
     el("button", { textContent: `Back to ${S.back}`, onclick: () => LINK.change(S.back) }));
+  if (LINK?.level && S.top) {
+    const at = LINK.level, text = box.value.trim(), looked = text.length >= 8 && tipText === box.value, g = looked && goal(tip, text, at);
+    h.replaceChildren(looked ? el("span", {}, el("b", { textContent: `We recommend ${g} effort.` }), g === at ? " Claude is already on it." : g === "max" ? " This may be a hard or sensitive question." : " This looks like an easy question.")
+      : el("span", {}, "Claude is on ", el("b", { textContent: `${NAME[at]} effort` }), text.length < 8 ? ". Each message starts from max, and AskWatt lowers it when less may be enough." : ". Checking your question…"));
+    if (looked && g !== at) h.append(use(g));
+    return;
+  }
   if (LINK?.level === "medium") return h.replaceChildren(el("span", {}, el("b", { textContent: "We recommend medium effort." }), " Claude is already on it. In our tests, low effort saved almost nothing more."));
   if (tip?.careful) return h.replaceChildren(el("span", { textContent: "This may be a health, legal or safety question, so AskWatt leaves your effort level alone." }));
   const at = LINK?.level, text = box.value.trim(), looked = text.length >= 8 && tipText === box.value;
@@ -241,12 +255,33 @@ function hint() {
   if (LINK?.level) h.append(use(tip.level));
   if (!alone(tip) && !LINK) h.append(el("button", { textContent: tip.use ? "Undo" : `Use ${tip.level} effort`, onclick: () => { tip.use = !tip.use; hint(); } }));
 }
+// The last look before a message goes to the chat: is Claude on a higher level than it needs? If so, the user decides first.
+let settled = "", moving = null;                     // settled: the text whose level the user chose; moving: puts it in the chat once Claude's level has changed
+async function checked4(content) {
+  const text = box.value, at = LINK.level, box4 = $("check"), stop = () => { box4.hidden = true; $("send").disabled = false; };
+  clearTimeout(tipTimer); $("send").disabled = true; box4.hidden = false;
+  box4.replaceChildren(el("span", {}, el("b", { textContent: "Checking the effort level…" })));
+  const [m] = await Promise.all([!S.top && ["low", "medium"].includes(at) ? null : advice(text, from4()), new Promise(r => setTimeout(r, 700))]);     // long enough to read
+  if (box.value !== text || LINK.level !== at) return stop();
+  const level = goal(m, text, at), up = LEVELS.indexOf(level) > LEVELS.indexOf(at);
+  tip = m; tipText = text; hint();
+  if (level === at) { stop(); return hand(content); }
+  const go = f => () => { stop(); settled = text; f(); };
+  box4.replaceChildren(el("span", {}, el("b", { textContent: `We recommend ${level} effort.` }), up ? ` Claude is on ${NAME[at]}. This may be a hard or sensitive question. Warning: max can use 4 times or more of your Claude usage, and more electricity.` : ` Claude is on ${NAME[at]}, which may use more electricity than this question needs.`),
+    el("button", { className: "yes", textContent: `Use ${level} and put in chat`, onclick: go(() => { moving = () => hand(content); say(`Changing Claude to ${level}…`); LINK.change(level); }) }),
+    el("button", { textContent: `Keep ${at}`, onclick: go(() => hand(content)) }));
+}
+function hand(content) {
+  S.wait = { read: R.tokens(cut), wrote: S.back && !S.top && S.low === box.value ? fewer(S.type, S.back, S.effort) : 0 }; keep();
+  say("Putting it in your chat…"); LINK.put(content);
+}
+const advice = async (text, from) => await match(text, from) || (LINK && CAREFUL.test(question(text)) ? { careful: true } : null);
 function look4() {                                   // a moment after the user stops typing
   clearTimeout(tipTimer);
   const text = box.value;
   if (text !== tipText) { tip = null; tipText = ""; hint(); }
-  if (S.mode === "off" || text.trim().length < 8 || ["low", "medium"].includes(LINK?.level)) return;     // nothing left to save, so no work either
-  tipTimer = setTimeout(async () => { const from = S.effort, m = await match(text, from) || (LINK && CAREFUL.test(question(text)) ? { careful: true } : null); if (box.value === text && S.effort === from) { tip = m; tipText = text; hint(); } }, 500);
+  if (S.mode === "off" || text.trim().length < 8 || !S.top && ["low", "medium"].includes(LINK?.level)) return;     // nothing left to save, so no work either
+  tipTimer = setTimeout(async () => { const from = from4(), m = await advice(text, from); if (box.value === text && from4() === from) { tip = m; tipText = text; hint(); } }, 500);
 }
 
 // ---------- estimated savings ----------
@@ -403,7 +438,7 @@ function expand(text) {
   return p ? (p.text.includes("$ARGUMENTS") ? p.text.replaceAll("$ARGUMENTS", () => m[2]) : `${p.text}\n\n${m[2]}`) : "";
 }
 function send() {
-  if (busy) return;
+  if (busy || LINK && !$("check").hidden) return;      // the effort question waits for an answer
   let popped = false;
   if (found) { closed = true; shut(); editing(true); }     // the suggestions that are left stay in the text
   else if (S.mode !== "off" && box.value !== checked && R.find(box.value, S.mode === "choose").length) {
@@ -416,8 +451,7 @@ function send() {
   if (!content) return say("Write a message first.");
   if (bytes(content) > LIMIT) return say("Not sent.", WHY.prompt_too_large);
   if (LINK) {                                        // the panel hands the text to the real chat, where the user presses Send
-    S.wait = { read: R.tokens(cut), wrote: S.back && S.low === box.value ? fewer(S.type, S.back, S.effort) : 0 }; keep();
-    say("Putting it in your chat…"); return LINK.put(content);
+    return S.mode === "off" || settled === box.value ? hand(content) : checked4(content);
   }
   const undoTurns = chat.turns, draft = box.value, images = pics, full = expand(content), plan = tip && tipText === box.value ? { tip } : {};
   chat.turns = chat.turns.slice(0, replaceFrom ?? undefined).concat({ role: "user", content, ...(full && { full }), ...(images.length && { pics: images.length }), ...(cut.length && { saved: R.tokens(cut) }) });
@@ -556,6 +590,8 @@ box.onpaste = e => {
 
 // ---------- beside a real chat ----------
 if (LINK) {
+  const change = LINK.change; let asked4 = S.effort;  // asked4: the level when a button here was pressed
+  LINK.change = level => { asked4 = S.effort; change(level); };
   $("send").title = "Put in chat"; $("send").setAttribute("aria-label", "Put in chat");
   LINK.placed = ok => { if (ok) { clear(); S.draft = ""; keep(); } say(...ok ? ["It's in your chat.", "Check it, then press Claude's send button."] : ["Not moved.", "Click in Claude's message box, then try again."]); };
   LINK.sent = () => { if (S.wait) record(S.wait); S.wait = null; keep(); say("Sent.", "Claude's answer appears in your chat."); };
@@ -563,14 +599,17 @@ if (LINK) {
   LINK.hasText = yes => { $("take").hidden = !yes; };
   $("take").onclick = LINK.take;
   LINK.effort = (level, set) => {                    // Claude's level, whenever it changes; set: the answer to a button here
-    const from = S.effort; LINK.level = level;
-    if (set === false) return say("Not changed.", "Choose the level in Claude's own menu.");
-    if (!level || level === from) return hint();     // Claude's button can be gone for a moment while a chat loads
-    S.effort = level;
+    const from = set ? asked4 : S.effort, next = moving; LINK.level = level;
+    if (set !== undefined) moving = null;
+    if (set === false) return say("Not changed.", "Choose the level in Claude's own menu" + (next ? ", or press Put in chat again to keep it." : "."));
+    if (!level || level === from) { hint(); return set && next?.(); }     // Claude's button can be gone for a moment while a chat loads
+    S.effort = level; $("check").hidden = true; $("send").disabled = false;
     if (S.back && LEVELS.indexOf(S.effort) >= LEVELS.indexOf(S.back)) S.back = null;
-    else if (set) { S.back = from; S.low = box.value; S.type = tip?.type; }
+    else if (set && LEVELS.indexOf(level) < LEVELS.indexOf(from)) { S.back = from; S.low = box.value; S.type = tip?.type; }
     keep(); tip = null; tipText = ""; hint(); look4();
+    if (set) next?.();
   };
+  $("top").onchange = () => { S.top = $("top").checked; keep(); $("check").hidden = true; $("send").disabled = false; settled = ""; tip = null; tipText = ""; hint(); look4(); };
   box.addEventListener("input", () => { S.draft = box.value; keep(); });
 }
 
@@ -578,6 +617,7 @@ if (LINK) {
 function start(d) {
   try { const old = JSON.parse(localStorage.askwatt || "{}"); Object.assign(S, { mode: old.mode || S.mode, look: old.look || S.look }, JSON.parse(localStorage[STORE] || "{}")); } catch {}
   if (d?.S && !S.chats.length) S = d.S;
+  if (LINK) $("top").checked = !!S.top;
   if (LINK) S.effort = LINK.level || S.back && S.effort || "high";         // when Claude shows no level, any tested lower level is worth a hint
   if (LINK?.level && S.back && LEVELS.indexOf(S.effort) >= LEVELS.indexOf(S.back)) S.back = null;
   if (!modelName(S.model)) S.model = "claude-sonnet-5-6";

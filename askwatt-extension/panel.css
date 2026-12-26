@@ -11,3 +11,6 @@ header{height:auto;padding:12px 14px 4px;gap:10px}header strong{font-size:20px;f
 #saved{margin:0 14px 16px;border-radius:10px}
 #cuts{margin:0 14px 18px}
 #offline{position:fixed;inset:0;z-index:20;background:var(--bg);padding:28px 20px}#offline b{display:block;font-size:20px;margin-bottom:6px}
+#check{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--tint);border:2px solid var(--teal);font-size:14px}#check[hidden]{display:none}#check span{flex:1 1 100%}
+#check .yes{background:var(--teal);color:var(--on);border-color:var(--teal);font-weight:600}#send:disabled{opacity:.5}
+#topBox{margin:12px 14px 0;font-size:14px}#topBox label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}#topBox input{width:18px;height:18px;accent-color:var(--teal);margin:0}#topNote{margin:2px 0 0;color:var(--soft)}
