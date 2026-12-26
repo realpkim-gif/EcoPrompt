@@ -413,6 +413,21 @@ a paired bootstrap 95% CI.
 ![scenario](figures/fig_energy_datacenter_scenario.png)
 ![net vs redundancy](figures/fig_energy_net_vs_redundancy.png)
 
+**Exact-copy check alone: cost against saving** (from the saved e06 and e09 rows, Dec 25). The check runs on the user's
+computer. Its energy is an estimate: measured time x 15 W. The saving is an estimate too: 0.8 J per token that a large
+data center model does not read (Epoch AI).
+
+| Prompts as collected | n | With an exact copy | Mean tokens removed | Check | Saved in the data center |
+|---|---|---|---|---|---|
+| RAG overlap | 60 | 100% | 1,607.6 | 0.076 J | 1,286 J |
+| MS MARCO | 200 | 51% | 31.9 | 0.011 J | 25.5 J |
+| Multi-News | 80 | 25% | 9.2 | 0.027 J | 7.3 J |
+| LongBench | 96 | 27% | 13.9 | 0.050 J | 11.1 J |
+| Claude Code | 51 | 2% | 0.4 | 0.002 J | 0.3 J |
+| SQuAD 2.0 | 97 | 0% | 0 | 0.004 J | 0 |
+
+This covers only the exact-copy check, not MiniLM (rewordings and matching) and not longer or shorter answers.
+
 **What this means.**
 1. **Energy is saved only where redundancy is high.** Overlapping retrieval chunks save about 11% (measured) and
    about 13% (scenario). On ordinary prompts EcoPrompt *costs* energy.

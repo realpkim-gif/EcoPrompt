@@ -109,7 +109,7 @@ Our research question is: \textbf{can verified repeat removal and tested effort 
 
 \subsection{3.1 How AskWatt works}
 
-Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max effort. There is no long text to shorten, so AskWatt goes straight to the shared list. It finds that this type of question has already been tested and that a lower level gave the right answers. It suggests that level and shows how many tests it passed, and the user can switch with one button. If the user had also pasted in a long article, AskWatt would first remove repeated sentences, either automatically or after the user picks them. It would still compare only the \emph{question} with the list, because a long article would hide what the user is really asking. If nothing on the list is similar, a simple rule recommends low effort only when the question is short and looks easy. Otherwise AskWatt recommends keeping the current level.
+Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max effort. There is no long text to shorten, so AskWatt goes straight to the shared list. It finds that this type of question has already been tested and that a lower level gave the right answers. It suggests that level and shows how many tests it passed, and the user can switch with one button. If the user had also pasted in a long article, AskWatt would first remove repeated sentences, either automatically or after the user picks them. It would still compare only the \emph{question} with the list, because a long article would hide what the user is really asking. If nothing on the list is similar, a simple rule recommends medium effort, but only when the question is short and looks easy. Otherwise AskWatt recommends keeping the current level.
 
 \begin{figure}[H]
 \centering
@@ -184,7 +184,7 @@ Suppose a user types ``What is 20\% of 150?'' while the AI tool is set to max ef
 
 We wanted to see whether the effort level matters for simple tasks. Claude Opus 5.5 was given the same five tasks at low, medium and max effort, and medium is its default level \cite{effort}. The tasks were to correct a sentence, find a percentage, translate a greeting, convert miles to kilometers and put four names in alphabetical order.
 
-All 15 answers were correct (Figure~\ref{fig:pilot}). In total, max effort used 595 output tokens, medium used 294 and low used 291, so both lower levels used about half as many tokens as max. Low and medium were almost the same, so a person who already uses the default would save almost nothing on tasks like these. This is only a small pilot with one model.
+All 15 answers were correct (Figure~\ref{fig:pilot}). In total, max effort used 595 output tokens, medium used 294 and low used 291, so both lower levels used about half as many tokens as max. Low and medium were almost the same, so a person who already uses the default would save almost nothing on tasks like these, and AskWatt does not lower it. This is only a small pilot with one model.
 
 \begin{figure}[H]
 \centering
@@ -274,9 +274,11 @@ Long text often repeats itself. This happens when someone pastes an email chain 
 \caption{Measured energy per prompt without (gray) and with the full check, including the energy that the check itself uses (average of 40 prompts of each kind, on a laptop).}\label{fig:energy}
 \end{figure}
 
-\textbf{Where it should not be used.} The full check is the wrong tool for search results, news and other text with few repeats. In a second test, it also found nothing to remove in 97 short questions. So we changed the design. AskWatt looks for exact copies in every prompt, which costs almost no energy and gave almost all of the reduction on overlapping passages (29.4\% of 29.5\%). The full check stays in our research code, and the side panel has a lighter version that only makes suggestions (Section 3.6).
+\textbf{Where it should not be used.} The full check is the wrong tool for search results, news and other text with few repeats. So we changed the design. AskWatt looks for exact copies in every prompt, which gave almost all of the reduction on overlapping passages (29.4\% of 29.5\%). The full check stays in our research code, and the side panel has a lighter version that only makes suggestions (Section 3.6).
 
-\textbf{What about a large model like Claude?} Larger models do more calculations for each token, so each token we remove should save more. In one study, a 70-billion-parameter version of Llama~3 used about 17 times as much energy per answer as the 8-billion version, although they ran on different computers \cite{husom}. Our laptop model has 3 billion parameters. Anthropic does not publish Claude's size or energy use, so we cannot simply multiply our result. One published estimate for a large chatbot works out to about 0.8~J for each token read \cite{epoch}, or 18 times our laptop model. At that rate, shortening one overlapping prompt would save about 1,250~J, and the check would cost about 38~J. News would still not pay, because it needs at least 20 times. We did confirm the token savings: Claude Opus 5.5 counted 29\% fewer input tokens for these passages.
+\textbf{Why AskWatt is still green.} Our goal is to cut electricity use in \emph{data centers}, and AskWatt does its own work on the user's computer. Looking for exact copies took an estimated 0.1~J or less per prompt, while each removed token saves a large model about 0.8~J (see below). \textbf{One removed token pays for several checks.} Not every prompt has a repeat: we found exact copies in all 60 overlapping prompts, 51\% of search results and 25\% of news prompts, but in none of 97 short questions. The prompts with repeats easily pay for those without.
+
+\textbf{What about a large model like Claude?} Larger models do more calculations for each token, so each token we remove should save more. In one study, a 70-billion-parameter version of Llama~3 used about 17 times as much energy per answer as the 8-billion version, although they ran on different computers \cite{husom}. Our laptop model has 3 billion parameters. Anthropic does not publish Claude's size or energy use, so we cannot simply multiply our result. One published estimate for a large chatbot works out to about 0.8~J for each token read \cite{epoch}, or 18 times our laptop model. At that rate, shortening one overlapping prompt would save about 1,250~J, and the check would cost about 38~J. We did confirm the token savings: Claude Opus 5.5 counted 29\% fewer input tokens for these passages.
 
 \textbf{Can the checker be greener?} The checker spends most of its time turning sentences into numbers with a model called MPNet (all-mpnet-base-v2). We replaced it with the smaller MiniLM, which AskWatt already uses to match questions, and repeated the safety test on the same 1,773 sentence pairs and the energy test on overlapping passages (Table~1).
 
@@ -344,7 +346,7 @@ We cannot measure the electricity used by an AI company's servers, so for effort
 
 \section{4. Safety}
 
-\textbf{Wrong answers.} A lower level could give a wrong answer to a question that only looks simple. AskWatt never changes the level by itself. It shows how many tests the lower level passed, and the user presses a button to switch. For a question unlike any test, it recommends low effort only if the question is short and looks easy. The lower level stays on for later questions, so the panel shows a button to go back. Our goal is that a lower level is never suggested for health, legal or safety questions, but our first check missed some.
+\textbf{Wrong answers.} A lower level could give a wrong answer to a question that only looks simple. AskWatt never changes the level by itself. It shows how many tests the lower level passed, and the user presses a button to switch. The lower level stays on for later questions, so the panel shows a button to go back. Our goal is that a lower level is never suggested for health, legal or safety questions, but our first check missed some.
 
 \textbf{Lost information.} Removing the wrong sentence could change the meaning of a text. The panel deletes only exact copies by itself, always keeps the first one and shows every deletion. Reworded repeats are only suggestions. It starts in ``Suggest only'' mode, and every deletion can be undone.
 
@@ -373,7 +375,7 @@ Browser extensions \cite{cco,router} & Suggest or set a model and effort level b
 
 \textbf{What we added.} (1) \emph{Verified deletion:} every reworded repeat must pass the rules and the meaning check. This raised safe removals from 58\% to 98.8\%. (2) \emph{Tested effort levels:} a level must pass at least 29 different questions before we call it trusted. (3) \emph{Honest energy accounting:} a 2026 study of 28,421 API calls found that shorter prompts do not always save energy \cite{johnson}, so we count our own electricity and turn the checker off where it does not pay.
 
-\textbf{Open to the public.} Our code and results are free online, and the shared list will be too. A person does not need to understand machine learning to use AskWatt.
+\textbf{Open to the public.} Our code and results are free at \url{https://github.com/realpkim-gif/EcoPrompt}, and the shared list will be too. A person does not need to understand machine learning to use AskWatt.
 
 \section{6. Learning Achievements}
 
@@ -429,8 +431,6 @@ We also want to put AskWatt in the browser stores, so that it installs with one 
 \endgroup
 
 \textbf{Use of AI tools.} We used Claude and ChatGPT to help with this project, including the research, the code and the writing. Qwen2.5 made some of the practice sentences.
-
-\textbf{Our data.} Our code and results are public: \url{https://github.com/realpkim-gif/EcoPrompt}.
 
 \textbf{Acknowledgements.} We thank our Team Leader, Claudette Guy, and our mentors at Kean University, Daehan Kwak, PhD, Associate Professor, and Akhil Ageer, PhD student.
 

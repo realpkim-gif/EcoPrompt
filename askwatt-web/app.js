@@ -208,7 +208,7 @@ async function match(text, from) {
 }
 let tip = null, tipText = "", tipTimer;              // the suggestion for the text in the box; tip.use when the user took it
 const alone = m => m.auto && S.mode === "auto" && !LINK;   // chosen without asking; in the panel the user presses a button first
-// For questions unlike any tested task: a short one with no sign of hard work gets "low", anything else keeps its level. Rule chosen by hand.
+// For questions unlike any tested task: a short one with no sign of hard work gets "medium", Claude's own default, anything else keeps its level. Rule chosen by hand.
 const HARD = /\b(pro(ve|of)|deriv\w*|debug\w*|code|coding|program\w*|script|function|algorithm|software|python|java\w*|sql|analy[sz]\w*|essay|thesis|report|research\w*|compar\w*|contrast|evaluat\w*|critique|assess\w*|design\w*|strateg\w*|plan\w*|step.by.step|optimi[sz]\w*|solve|equation\w*|integral\w*|theorem|probabilit\w*|statistic\w*|physics|chemistry|invest\w*|financ\w*|mortgage|compound\w*|explain|why|justify|argu\w*|every|each|all|both|then|after|before|if|unless|without|exactly|respectively)\b|```|https?:/i;
 const simple = text => { const t = text.trim(); return t.split(/\s+/).length <= 20 && !t.includes("\n") && (t.match(/\d[\d.,]*/g) || []).length <= 2 && !HARD.test(t); };
 function hint() {
@@ -218,6 +218,7 @@ function hint() {
   const use = level => el("button", { textContent: `Use ${level} effort`, onclick: () => LINK.change(level) });
   if (low) return h.replaceChildren(el("span", {}, el("b", { textContent: `${NAME[S.effort]} effort` }), " is on in Claude for your next messages too. Go back for harder questions."),
     el("button", { textContent: `Back to ${S.back}`, onclick: () => LINK.change(S.back) }));
+  if (LINK?.level === "medium") return h.replaceChildren(el("span", {}, el("b", { textContent: "We recommend medium effort." }), " Claude is already on it. In our tests, low effort saved almost nothing more."));
   if (tip?.careful) return h.replaceChildren(el("span", { textContent: "This may be a health, legal or safety question, so AskWatt leaves your effort level alone." }));
   const at = LINK?.level, text = box.value.trim(), looked = text.length >= 8 && tipText === box.value;
   const we = level => el("b", { textContent: `We recommend ${level} effort.` });
@@ -226,9 +227,9 @@ function hint() {
   if (!tip) {                                        // the panel always says where Claude's level stands
     h.replaceChildren(!at ? el("span", { textContent: "AskWatt sees no effort level for the Claude model in this chat, so there is nothing to lower." })
       : at === "low" ? el("span", {}, "Claude is on ", el("b", { textContent: "Low effort" }), ", its lowest level.")
-      : looked ? el("span", {}, we("low"), " This looks like a short, simple question.")
+      : looked ? el("span", {}, we("medium"), " This looks like a short, simple question.")
       : el("span", {}, "Claude is on ", el("b", { textContent: `${NAME[at]} effort` }), text.length < 8 ? ". Write your message to get a recommendation." : ". Checking your question…"));
-    if (looked && at && at !== "low") h.append(use("low"));
+    if (looked && at && at !== "low") h.append(use("medium"));
     return;
   }
   const line = el("span"), tests = `${tip.right} of ${tip.tests} shared ${tip.tests === 1 ? "test was" : "tests were"} correct`;
@@ -244,7 +245,7 @@ function look4() {                                   // a moment after the user 
   clearTimeout(tipTimer);
   const text = box.value;
   if (text !== tipText) { tip = null; tipText = ""; hint(); }
-  if (S.mode === "off" || text.trim().length < 8) return;
+  if (S.mode === "off" || text.trim().length < 8 || ["low", "medium"].includes(LINK?.level)) return;     // nothing left to save, so no work either
   tipTimer = setTimeout(async () => { const from = S.effort, m = await match(text, from) || (LINK && CAREFUL.test(question(text)) ? { careful: true } : null); if (box.value === text && S.effort === from) { tip = m; tipText = text; hint(); } }, 500);
 }
 
