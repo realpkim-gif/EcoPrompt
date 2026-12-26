@@ -61,7 +61,6 @@
     <div id="chat" aria-live="polite"></div>
   </main>
   <div id="desk">
-    <section id="cuts" aria-label="What was deleted" hidden></section>
     <div id="hint" role="status" hidden></div>
     <div id="status" role="status"></div>
     <div id="box">
@@ -69,17 +68,19 @@
       <textarea id="text" aria-label="Your message" placeholder="Message Claude, or paste long text to reduce"></textarea>
       <div id="doc" tabindex="0" aria-label="Your text with its repeats highlighted" hidden></div>
       <div id="pop" role="dialog" aria-label="Why this sentence is highlighted"></div>
-      <div class="row" id="review" hidden><button id="apply">Delete all</button><button id="edit">Keep all</button></div>
+      <div class="row" id="review" hidden><button id="apply">Delete all</button><button id="edit">Done</button></div>
       <div class="row">
         <button id="file" class="icon" title="Add a text file or picture" aria-label="Add a text file or picture"><svg><use href="#i-clip"/></svg></button>
         <button id="web" class="icon" aria-pressed="false" title="Let Claude search the web" aria-label="Let Claude search the web" hidden><svg><use href="#i-web"/></svg></button>
         <button id="reduce">Reduce</button>
+        <button id="undo" title="Put back what you deleted last" hidden>Undo</button>
         <div class="seg" id="modes" role="radiogroup" aria-label="How AskWatt works"><button data-v="auto">Automatic</button><button data-v="choose">Suggest only</button><button data-v="off">Off</button></div>
         <span class="pick"><button id="model" aria-haspopup="true" aria-expanded="false"><span></span><svg><use href="#i-down"/></svg></button><div id="models" hidden></div></span>
         <button id="stop" class="icon go" aria-label="Stop" hidden><svg><use href="#i-stop"/></svg></button>
         <button id="send" class="icon go" aria-label="Send to Claude" title="Send to Claude"><svg><use href="#i-up"/></svg></button>
       </div>
     </div>
+    <section id="cuts" aria-label="What was deleted" hidden></section>
     <input id="picker" type="file" multiple hidden accept=".txt,.md,.csv,.json,.html,.py,.js,.tex,.log,image/png,image/jpeg,image/webp,image/gif">
   </div>
 </div>

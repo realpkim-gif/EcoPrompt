@@ -44,12 +44,13 @@ swap("<span>This answer</span>", "<span>Last message</span>")
 swap('<div class="sum"><span>500', '<div class="sum only-site"><span>500')
 swap(" If you press Try harder, the first answer counts against you.", "")
 swap(r'  <button id="openTasks">.*?</button>\n', "", True)
-swap("</aside>", '</aside>\n<button id="saved" title="See the last five deletions in this chat">Deleted text</button>\n<button id="openTasks" class="only-site"></button>\n'
+swap('    <section id="cuts" aria-label="What was deleted" hidden></section>\n', "")          # in the panel it opens at the bottom
+swap("</aside>", '</aside>\n<button id="saved" title="See the last five deletions in this chat">Deleted text</button>\n<section id="cuts" aria-label="What was deleted" hidden></section>\n<button id="openTasks" class="only-site"></button>\n'
      '<div id="offline" role="status" hidden><b>No Claude chat here</b>Open or reload a chat on claude.ai in this tab.</div>')
 swap('<aside id="save"', '''<details id="steps"><summary>How to use AskWatt</summary><ol>
   <li>Write or paste your message here. If it is already in Claude's box, press <b>Get my text</b>.</li>
-  <li>Press <b>Reduce</b>, then click each repeat you want to delete.</li>
-  <li>If AskWatt suggests a lower effort level, you can switch Claude to it with one button.</li>
+  <li>Press <b>Reduce</b>, then click a repeat and choose <b>Delete it</b>. <b>Undo</b> puts it back, and <b>Done</b> closes the suggestions without sending anything.</li>
+  <li>AskWatt shows Claude's effort level. When less may be enough, one button lowers it.</li>
   <li>Press <b>Put in chat</b>, then press Claude's own Send.</li></ol></details>
 
 <aside id="save"''')

@@ -9,4 +9,5 @@ header{height:auto;padding:12px 14px 4px;gap:10px}header strong{font-size:20px;f
 .sum{background:var(--tint)}
 #steps{margin:12px 14px 0;color:var(--soft);font-size:14px}#steps summary{cursor:pointer;font-weight:600;color:var(--ink,inherit)}#steps ol{margin:8px 0 0;padding-left:20px}#steps li{margin-bottom:5px}
 #saved{margin:0 14px 16px;border-radius:10px}
+#cuts{margin:0 14px 18px}
 #offline{position:fixed;inset:0;z-index:20;background:var(--bg);padding:28px 20px}#offline b{display:block;font-size:20px;margin-bottom:6px}
