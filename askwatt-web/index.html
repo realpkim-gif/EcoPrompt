@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AskWatt chat</title>
+<meta name="claude:search" content="A full chat page for Claude that cuts wasted AI work: it removes repeated sentences before a message is sent and suggests the lowest effort level that passed shared tests, then shows estimated savings. A person pastes or types text, sees each repeat highlighted, clicks one to delete or keep it or deletes them all, and chats with a Claude model they choose. Existing chats and plugin skills can be imported. White page with a deep teal sidebar. Also: prompt reducer, token saver, chat client, prompt compressor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.500 3.500 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z" fill="currentColor"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</defs></svg>
+
+<nav id="side" aria-label="Chats">
+  <strong>AskWatt</strong>
+  <button id="new"><svg><use href="#i-plus"/></svg>New chat</button>
+  <button id="openImport"><svg><use href="#i-in"/></svg>Import a chat</button>
+  <button id="openPlugins"><svg><use href="#i-plug"/></svg>Plugins<span id="plugCount"></span></button>
+  <button id="openTasks"><svg><use href="#i-list"/></svg>Shared task list</button>
+  <h2>Chats</h2>
+  <div id="list"></div>
+  <p>Chats are saved only in this browser.</p>
+  <div class="seg" id="looks" role="radiogroup" aria-label="Colors"><button data-v="match">Match</button><button data-v="light">Bright</button><button data-v="dark">Dark</button></div>
+</nav>
+<div id="veil"></div>
+
+<div id="page">
+  <header>
+    <button id="menu" class="icon" aria-label="Show chats"><svg><use href="#i-menu"/></svg></button>
+    <h1 id="title">New chat</h1>
+    <button id="saved" hidden title="See what was deleted"></button>
+    <button id="showSave">Savings</button>
+    <claude-share></claude-share>
+  </header>
+  <main id="main">
+    <section id="intro">
+      <h2>Use AI with less waste</h2>
+      <p>AskWatt helps Claude <b>read less</b>, by deleting repeated sentences in your text, and <b>overthink less</b>, by using the lowest effort level that passed shared tests.</p>
+      <button id="example" aria-label="Try this example">
+        <span>The Golden Gate Bridge opened to traffic in 1937. It connects San Francisco to Marin County, and it took about four years to build. <mark>It connects San Francisco to Marin County, and it took about four years to build.</mark> Its color is called International Orange. Fog is common at the bridge in summer. <mark>Its color is called International Orange.</mark></span>
+        <b>Try deleting these repeats</b>
+      </button>
+      <button id="example2">What is 20% of 150?<b>Try a short question</b></button>
+    </section>
+    <div id="chat" aria-live="polite"></div>
+  </main>
+  <div id="desk">
+    <section id="cuts" aria-label="What was deleted" hidden></section>
+    <div id="hint" role="status" hidden></div>
+    <div id="status" role="status"></div>
+    <div id="box">
+      <div id="pics" hidden></div>
+      <textarea id="text" aria-label="Your message" placeholder="Message Claude, or paste long text to reduce"></textarea>
+      <div id="doc" tabindex="0" aria-label="Your text with its repeats highlighted" hidden></div>
+      <div id="pop" role="dialog" aria-label="Why this sentence is highlighted"></div>
+      <div class="row" id="review" hidden><button id="apply">Delete all</button><button id="edit">Keep all</button></div>
+      <div class="row">
+        <button id="file" class="icon" title="Add a text file or picture" aria-label="Add a text file or picture"><svg><use href="#i-clip"/></svg></button>
+        <button id="web" class="icon" aria-pressed="false" title="Let Claude search the web" aria-label="Let Claude search the web" hidden><svg><use href="#i-web"/></svg></button>
+        <button id="reduce">Reduce</button>
+        <div class="seg" id="modes" role="radiogroup" aria-label="How AskWatt works"><button data-v="auto">Automatic</button><button data-v="choose">Suggest only</button><button data-v="off">Off</button></div>
+        <span class="pick"><button id="model" aria-haspopup="true" aria-expanded="false"><span></span><svg><use href="#i-down"/></svg></button><div id="models" hidden></div></span>
+        <button id="stop" class="icon go" aria-label="Stop" hidden><svg><use href="#i-stop"/></svg></button>
+        <button id="send" class="icon go" aria-label="Send to Claude" title="Send to Claude"><svg><use href="#i-up"/></svg></button>
+      </div>
+    </div>
+    <input id="picker" type="file" multiple hidden accept=".txt,.md,.csv,.json,.html,.py,.js,.tex,.log,image/png,image/jpeg,image/webp,image/gif">
+  </div>
+</div>
+
+<aside id="save" aria-label="Estimated savings">
+  <div class="top"><h2>Estimated savings</h2><button class="icon x" id="hideSave" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="sum"><span>This answer</span><b id="sNow"></b><i id="eNow"></i></div>
+  <div class="sum"><span>You, this week</span><b id="sWeek"></b><i id="eWeek"></i></div>
+  <div class="sum"><span>500 people like you</span><b id="sGroup"></b><i id="eGroup"></i></div>
+  <details><summary>How is this estimated?</summary><p>About 0.8 J for each token Claude does not read and 0.0006 Wh for each token it does not write, from published estimates for a large chatbot. AskWatt's own work on your computer is subtracted, at 15 watts.</p><p>Tokens not written come from the task list. We have no tests at High effort yet, so High uses the numbers for max effort and may show too much. If you press Try harder, the first answer counts against you.</p></details>
+  <p>Only you can see this.</p>
+</aside>
+
+<dialog id="taskBox" aria-labelledby="taskTitle">
+  <div class="top"><h2 id="taskTitle">Shared task list</h2><button class="icon x" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Everyday tasks tested at different effort levels. AskWatt compares your question with this list. It lowers the effort by itself only after a level answered 29 different questions of that type, all correctly. Until then it only suggests.</p>
+  <div class="scroll"><table><thead><tr><th>Task</th><th>Low</th><th>Medium</th><th>High</th><th>Max</th></tr></thead><tbody id="taskList"></tbody></table></div>
+  <p class="small">The first five are from our pilot with Claude Opus 5.5: one test each, all correct. The numbers are the tokens Claude wrote.</p>
+  <h3>Add a test</h3>
+  <p>Use a task with an answer you can check, not your own private text. It asks Claude three times on your account and is saved only in this browser.</p>
+  <textarea id="taskText" aria-label="Task to test" placeholder="For example: What is 45% of 220?"></textarea>
+  <div class="row"><label>Type <select id="taskType"></select></label><button id="taskRun" class="main">Test at three levels</button><button id="taskCopy" hidden>Copy my tests to share</button></div>
+  <p id="taskNote" role="status"></p>
+  <div id="taskTry"></div>
+</dialog>
+
+<dialog id="importBox" aria-labelledby="importTitle">
+  <div class="top"><h2 id="importTitle">Import a chat</h2><button class="icon x" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>This makes a copy you can continue here. The original chat does not change.</p>
+  <textarea id="importText" aria-label="Pasted chat" placeholder="Paste a chat from Claude, ChatGPT or Gemini"></textarea>
+  <div class="row"><button id="importGo" class="main">Import</button><button id="importFile">Choose a file</button><input id="importPick" type="file" accept=".json,.zip,.txt,.md" hidden></div>
+  <p id="importNote" role="status"></p>
+  <input id="importFind" type="search" placeholder="Search these chats" aria-label="Search these chats" hidden>
+  <div id="importList"></div>
+  <details><summary>How do I get my chat?</summary><p><b>One chat:</b> open it in Claude, ChatGPT or Gemini, select all of its text, copy it and paste it here.</p><p><b>All your chats:</b> export your data in the settings of Claude or ChatGPT and choose that file here.</p><p>Links to chats don't work, because this page can't open other websites.</p></details>
+</dialog>
+
+<dialog id="pluginBox" aria-labelledby="pluginTitle">
+  <div class="top"><h2 id="pluginTitle">Plugins</h2><button class="icon x" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Add a Claude plugin or skill. Switch one on to use it in every message, or start a message with its /name to use it once.</p>
+  <div class="row"><button id="pluginFile" class="main">Add plugin files</button><input id="pluginPick" type="file" accept=".md,.zip,.plugin,.skill" multiple hidden></div>
+  <p id="pluginNote" role="status"></p>
+  <div id="pluginList"></div>
+  <p class="small">Only the written instructions (.md files) are used. Parts of a plugin that run programs or connect to other apps don't work on a web page. Add only plugins you trust.</p>
+</dialog>
+
+<script src="repeats.js"></script>
+<script src="rules.js"></script>
+<script src="import.js"></script>
+<script src="tasks.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

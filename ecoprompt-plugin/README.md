@@ -49,7 +49,6 @@ The same engine works without Claude Code:
 ```bash
 pip install "ecoprompt @ git+https://github.com/realpkim-gif/EcoPrompt"
 ecoprompt compress retrieved_chunks.txt -o retrieved_chunks.eco.txt --rag --show
-ecoprompt review retrieved_chunks.txt --rag     # opens a page: tick what to delete, or switch to Automatic
 ```
 
 ```python

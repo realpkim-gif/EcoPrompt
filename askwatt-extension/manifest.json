@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AskWatt for Claude",
+  "version": "0.3.0",
+  "description": "Opens AskWatt beside your Claude chat. Delete repeats and check your effort level before you press Send.",
+  "minimum_chrome_version": "125",
+  "permissions": ["sidePanel"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open AskWatt beside this Claude chat" },
+  "content_scripts": [
+    { "matches": ["https://claude.ai/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

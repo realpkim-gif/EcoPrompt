@@ -34,7 +34,7 @@ def test_modes_and_earlier_names():
 
 
 def test_review_deletes_only_what_the_user_picks():
-    from ecoprompt.review import apply_choices, review_page, suggest
+    from ecoprompt.review import apply_choices, suggest
     a, b = "The bridge opened to traffic in 1937. ", "Its main span is 1,280 metres long. "
     text = a + b + a + b + "It is painted orange </script> today."
     s = suggest(text)
@@ -45,8 +45,6 @@ def test_review_deletes_only_what_the_user_picks():
     r = apply_choices(text, ids[:1], log=False)
     assert r["text"].count(a) == 1 and r["text"].count(b) == 2
     assert apply_choices(text, ids, log=False)["text"] == api.compress_text(text, log=False)["text"]
-    assert '"auto": true' in review_page(text, s, auto=True)
-    assert review_page(text, s).count("</script>") == 1       # the user's text cannot break out of the page
     for bad in ([99], [-1]):
         with pytest.raises(ValueError):
             apply_choices(text, bad, log=False)

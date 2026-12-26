@@ -8,14 +8,9 @@ The suggestions are exactly what compress_text would delete, so the review never
 check. Exact copies start selected and reworded repeats start unselected: a reworded sentence goes only if the user
 picks it. Applying the choices runs no model, so changing your mind costs no extra energy.
 """
-import json
-from pathlib import Path
-
 from . import api
 from .text import normalize_ws, reconstruct, segment
 from .tokens import count_tokens
-
-PAGE = Path(__file__).resolve().parent / "assets" / "review.html"
 
 
 def suggest(text: str, mode: str = "eco", is_rag: bool = False, min_tokens: int | None = None) -> dict:
@@ -60,12 +55,3 @@ def apply_choices(text: str, delete_ids, log: bool = True) -> dict:
     if log:
         api._log(out)
     return out
-
-
-def review_page(text: str, suggestions: dict, auto: bool = False) -> str:
-    """One self-contained local HTML page with a checkbox for each suggestion. It loads and sends nothing.
-    auto=True starts in automatic mode: every suggestion is deleted (the same result as compress_text) and listed,
-    and the user can still put any sentence back."""
-    data = {"segments": [s.text for s in segment(text)], "auto": auto, **suggestions}
-    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    return PAGE.read_text(encoding="utf-8").replace("/*DATA*/null", blob)
