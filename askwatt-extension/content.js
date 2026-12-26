@@ -1,10 +1,12 @@
 // The part of AskWatt inside claude.ai: a button by the message box, and the link between that box and the panel.
 // It reads the message box and checks whether your message was sent. It never presses Send and never copies answers.
+// It changes Claude's effort level only when you press the button for it in the panel.
 (() => {
   const norm = s => s.replace(/\s+/g, " ").trim(), wait = ms => new Promise(r => setTimeout(r, ms));
   const chatId = () => location.pathname.match(/\/(?:chat|code)\/([\w-]+)/)?.[1] || "new";
   const mine = () => [...document.querySelectorAll('[data-testid="user-message"]')];
   const findBox = () => document.querySelector('[data-testid="chat-input"][contenteditable="true"], div.ProseMirror[contenteditable="true"]');
+  let level = "";                           // Claude's effort level, as the panel last heard it
   let box = null, port = null, id = chatId(), had = null;
   let put = null;                           // {text, chat, count, attached, until}: text from the panel that is not sent yet
 
@@ -87,15 +89,36 @@
     return text;
   }
 
+  // ---------- Claude's effort level ----------
+  const NAMES = { low: "Low", medium: "Medium", high: "High", extra: "Extra", max: "Max" };
+  const models = () => document.querySelector('[data-testid="model-selector-dropdown"]');
+  // The button's label ends with the level, as in "Model: Opus 5.6 Medium". "" when Claude shows no level.
+  const effort = () => (models()?.getAttribute("aria-label") || "").match(/ (Low|Medium|High|Extra|Max)$/)?.[1].toLowerCase() || "";
+  async function until(find) {
+    for (let i = 0; i < 30; i++) { const x = find(); if (x) return x; await wait(50); }
+  }
+  const item = (role, name) => [...document.querySelectorAll(`[role="menu"] [role="${role}"]`)].find(x => x.innerText.trim().split(/\s/)[0] === name);
+  async function setEffort(level) {                 // the same clicks a person would make in Claude's menu
+    const b = models();
+    if (!b || !NAMES[level]) return false;
+    if (b.getAttribute("aria-expanded") !== "true") b.click();
+    (await until(() => item("menuitem", "Effort")))?.click();
+    (await until(() => item("menuitemradio", NAMES[level])))?.click();
+    const done = !!await until(() => effort() === level);
+    if (!done && b.getAttribute("aria-expanded") === "true") document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return done;
+  }
+
   // ---------- the panel ----------
   const tell = m => { try { port?.postMessage(m); } catch { port = null; } };
-  const hello = extra => tell({ chat: id, ...extra });
+  const hello = extra => tell({ chat: id, effort: level = effort(), ...extra });
   chrome.runtime.onConnect.addListener(p => {
     port = p;
     had = null;
     p.onDisconnect.addListener(() => { if (port === p) port = null; });
     p.onMessage.addListener(async m => {
       if (m.put) tell({ placed: await fill(m.put) });
+      if (m.effort) { const set = await setEffort(m.effort); tell({ effort: level = effort(), set }); }
       if (m.take) tell({ taken: await take() });
     });
     hello();
@@ -122,6 +145,7 @@
     if (!put && now !== told) { id = now; hello(); }
     if (!put || put.chat === now) told = now;
     const has = !!norm(read()) && !(put && norm(read()) === norm(put.text));
+    if (port && effort() !== level) tell({ effort: level = effort() });
     if (has !== had && port) { had = has; tell({ hasText: has }); }
   }
   let told = id;

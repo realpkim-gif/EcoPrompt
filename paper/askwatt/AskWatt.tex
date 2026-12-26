@@ -313,7 +313,7 @@ We tested the matching in a short Python program with sentences written for this
 
 \textbf{How it works.} (1) The user types or pastes a prompt. (2) The website highlights every exact copy (Figure~\ref{fig:review}). When the user presses ``Reduce'', it also marks reworded repeats with a dashed box, using MiniLM and the rules from Section 3.4 but not the second language model. On our test pairs, 92\% of these suggestions were safe (668 of 725), so the user decides. Clicking a repeat shows why it is there, and one button deletes them all. (3) MiniLM compares the question with the shared list, and the website suggests a lower effort level if a similar task passed. (4) Claude answers, and a panel shows the estimated savings minus AskWatt's own work. In \textbf{Automatic} mode, only exact copies are deleted right away, and a box shows what was deleted, with an Undo button. Steps 2 and 3 run inside the browser. We tested the website mostly with a stand-in for Claude, and a first real message also worked.
 
-\textbf{An optional panel.} For people who would rather stay in their normal Claude chat, a small browser extension finds repeats beside it. It puts the shortened message in Claude's message box, but the user always presses Send.
+\textbf{An optional panel.} For people who would rather stay in their normal Claude chat, a small browser extension finds repeats beside it. It puts the shortened message in Claude's message box, but the user always presses Send. One button can also lower Claude's effort level, and another sets it back.
 
 \begin{figure}[H]
 \centering
