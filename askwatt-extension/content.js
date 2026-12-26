@@ -2,7 +2,7 @@
 // It reads the message box and checks whether your message was sent. It never presses Send and never copies answers.
 (() => {
   const norm = s => s.replace(/\s+/g, " ").trim(), wait = ms => new Promise(r => setTimeout(r, ms));
-  const chatId = () => location.pathname.match(/\/chat\/([\w-]+)/)?.[1] || "new";
+  const chatId = () => location.pathname.match(/\/(?:chat|code)\/([\w-]+)/)?.[1] || "new";
   const mine = () => [...document.querySelectorAll('[data-testid="user-message"]')];
   const findBox = () => document.querySelector('[data-testid="chat-input"][contenteditable="true"], div.ProseMirror[contenteditable="true"]');
   let box = null, port = null, id = chatId(), had = null;
@@ -89,7 +89,7 @@
 
   // ---------- the panel ----------
   const tell = m => { try { port?.postMessage(m); } catch { port = null; } };
-  const hello = extra => tell({ chat: id, name: document.title.replace(/\s*[-|\\]\s*Claude$/, ""), ...extra });
+  const hello = extra => tell({ chat: id, ...extra });
   chrome.runtime.onConnect.addListener(p => {
     port = p;
     had = null;

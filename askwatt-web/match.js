@@ -1,5 +1,6 @@
 // Runs MiniLM (sentence-transformers/all-MiniLM-L6-v2) in a Web Worker, so matching a question stays on this computer.
-// Ask with {id, text, tasks: [text]}; the answer is {id, scores: [similarity], seconds}. See make_model.py for the files.
+// Ask with {id, text, tasks: [text]}; the answer is {id, scores: [similarity], seconds}. Ask with {id, all: [text]} to
+// compare every sentence with the ones before it; then scores[i][j] is the similarity of i and an earlier j. See make_model.py for the files.
 const D = 384, HEADS = 12, MAX = 128;
 let model;
 
@@ -95,9 +96,13 @@ function embed(text, { ids, words, t }) {
 }
 
 const known = new Map();                              // the listed tasks are read only once
-onmessage = async ({ data: { id, text, tasks } }) => {
+onmessage = async ({ data: { id, text, tasks, all } }) => {
   try {
     const m = await load(), start = performance.now();
+    if (all) {
+      const v = all.map(s => embed(s, m)), scores = v.map((a, i) => v.slice(0, i).map(b => a.reduce((n, x, k) => n + x * b[k], 0)));
+      return postMessage({ id, scores, seconds: (performance.now() - start) / 1000 });
+    }
     for (const s of tasks) if (!known.has(s)) known.set(s, embed(s, m));
     const e = embed(text, m);
     postMessage({ id, scores: tasks.map(s => known.get(s).reduce((n, v, i) => n + v * e[i], 0)), seconds: (performance.now() - start) / 1000 });

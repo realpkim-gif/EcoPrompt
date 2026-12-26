@@ -37,31 +37,53 @@ function seg(id, value, pick) {
 function look(v) { S.look = v; v === "match" ? delete document.documentElement.dataset.look : document.documentElement.dataset.look = v; }
 
 // ---------- finding and deleting repeats ----------
-let found = null, on = null, spans, before = null, cut = [], checked = "", replaceFrom = null;
+let found = null, on = null, spans, before = null, cut = [], checked = "", replaceFrom = null, steps = 0;
+const MOST = 200;                                   // sentences compared by meaning, so a long text does not keep the computer busy
 
 function editing(yes) {
   if (yes) { shut(); found = null; }
   box.hidden = !yes; doc.hidden = $("review").hidden = yes; $("reduce").disabled = !yes;
 }
 function reduce() {
-  const text = box.value, list = R.find(text);
-  if (!text.trim()) return say("Nothing to reduce.", "Paste or type your text first.");
-  if (!list.length) return say("Nothing to reduce.", "No sentence appears twice.");
-  found = list.map(f => ({ ...f, drop: S.mode === "auto", save: R.tokens([f]) }));
-  S.mode === "auto" ? apply(true) : review();
+  if (!box.value.trim()) return say("Nothing to reduce.", "Paste or type your text first.");
+  const sure = S.mode === "auto" ? R.find(box.value) : [];
+  if (sure.length) { found = sure.map(f => ({ ...f, drop: true, save: R.tokens([f]) })); apply(true); }
+  suggest(sure.length);
+}
+// Shows the copies at once, then adds sentences that only mean the same. The user decides about each of them.
+async function suggest(deleted) {
+  const text = box.value, list = R.unique(text), add = l => l.map(f => ({ ...f, drop: false, save: R.tokens([f]) }));
+  const copies = add(R.find(text, true));
+  if (copies.length) { found = copies; review(); } else if (!deleted) say("Looking for reworded sentences…");
+  const like = list.length > 1 && list.length <= MOST ? add(await reworded(list)) : [];
+  if (box.value !== text || busy || found !== (copies.length ? copies : null)) return;     // the user moved on
+  if (like.length) { const open = on; shut(); found = copies.concat(like).sort((a, b) => a.start - b.start); review(); if (open) show(open); }
+  else if (!copies.length && !deleted) say("Nothing to reduce.", list.length > MOST ? `No sentence appears twice. Texts over ${MOST} sentences are checked only for exact copies.` : "No repeated or reworded sentences.");
+}
+async function reworded(list) {
+  const s = await compare({ all: list.map(x => x.text) }), stay = [], out = [];
+  if (!s) return out;
+  list.forEach((x, i) => {
+    const near = stay.reduce((b, j) => b < 0 || s[i][j] > s[i][b] ? j : b, -1);
+    // short sentences score lower even when they mean the same; both cutoffs were chosen by hand
+    if (near >= 0 && s[i][near] >= (x.text.split(" ").length <= 8 ? 0.65 : 0.8) && AskWattRules(list[near].text, x.text)) out.push({ ...x, first: list[near], like: true });
+    else stay.push(i);
+  });
+  return out;
 }
 const chosen = () => found.filter(f => f.drop);
 function tally() {
   const c = chosen(), all = found.length;
   $("apply").textContent = all > 1 ? `Delete all ${all}` : "Delete it"; $("edit").textContent = c.length ? "Done" : "Keep all";
-  say(`${count(all, "repeat")} found.`, c.length ? `${c.length} deleted, ${about(R.tokens(c))} saved. Click a deleted one to put it back.`
-    : `Click one to look at it, or delete ${all > 1 ? "them all" : "it"} to save ${about(R.tokens(found))}.`);
+  const like = found.some(f => f.like) ? " A dashed box only means about the same, so read it first." : "";
+  say(`${count(all, "repeat")} found.`, (c.length ? `${c.length} deleted, ${about(R.tokens(c))} saved. Click a deleted one to put it back.`
+    : `Click one to look at it, or delete ${all > 1 ? "them all" : "it"} to save ${about(R.tokens(found))}.`) + like);
 }
 function review() {
-  const text = box.value, firsts = new Map(found.map(f => [f.first.start, f.first]));
+  const text = box.value, hits = new Set(found.map(f => f.start)), firsts = new Map(found.filter(f => !hits.has(f.first.start)).map(f => [f.first.start, f.first]));
   let pos = 0; spans = new Map(); doc.replaceChildren();
   for (const p of [...found, ...firsts.values()].sort((a, b) => a.start - b.start)) {
-    const end = p.start + text.slice(p.start, p.end).trimEnd().length, s = el("span", { textContent: text.slice(p.start, end), className: p.first ? "hit" : "first" });
+    const end = p.start + text.slice(p.start, p.end).trimEnd().length, s = el("span", { textContent: text.slice(p.start, end), className: !p.first ? "first" : `hit${p.like ? " like" : ""}${p.drop ? " gone" : ""}` });
     doc.append(text.slice(pos, p.start), s); spans.set(p.start, s); pos = end;
     if (!p.first) continue;
     s.tabIndex = 0; s.setAttribute("role", "button"); s.title = `Saves ${about(p.save)}`;
@@ -71,25 +93,25 @@ function review() {
   doc.append(text.slice(pos)); editing(false); tally();
   doc.scrollTop = doc.querySelector(".hit").getBoundingClientRect().top - doc.getBoundingClientRect().top - 50;
 }
-const light = (f, yes) => { spans.get(f.start).classList.toggle("on", yes); spans.get(f.first.start).classList.toggle("on", yes); };
+const light = (f, yes) => { spans.get(f.start).classList.toggle("on", yes); spans.get(f.first.start).classList.toggle("ref", yes); };
 function shut() { if (on) light(on, false); on = null; pop.classList.remove("open"); }
 function show(f) {
   if (on) light(on, false);                          // one popup at a time
   on = f; light(f, true);
   const x = icon("x", "Close", shut); x.className = "x";
   pop.replaceChildren(x, el("b", { textContent: f.drop ? "You deleted this" : `Saves ${about(f.save)}` }),
-    el("p", { textContent: "Exact copy of a sentence earlier in your text." }),
+    el("p", { textContent: f.like ? "Means about the same as an earlier sentence. Check that you lose nothing." : "Exact copy of a sentence earlier in your text." }),
     el("button", { textContent: f.drop ? "Put it back" : "Delete it", onclick: () => { f.drop = !f.drop; spans.get(f.start).classList.toggle("gone", f.drop); shut(); tally(); doc.focus(); } }), " ",
     el("button", { textContent: "See first", onclick: () => spans.get(f.first.start).scrollIntoView({ block: "center", behavior: "smooth" }) }));
   place(); pop.classList.add("open");
 }
-// beside the message box when there is room, otherwise above it, so it never covers another highlight
+// beside the message box when there is room, otherwise above or below it, so it never covers another highlight
 function place() {
   if (!on) return;
   const b = $("box").getBoundingClientRect(), room = (innerWidth > 1239 ? $("save").getBoundingClientRect().left : innerWidth) - b.right - 18, side = room >= 184;
   pop.style.width = side ? `${Math.min(222, room)}px` : "";
   const d = doc.getBoundingClientRect(), r = spans.get(on.start).getClientRects()[0], h = pop.offsetHeight;
-  const y = side ? Math.min(Math.max(r.top, d.top), d.bottom) - 8 : b.top - h - 8;
+  const y = side ? Math.min(Math.max(r.top, d.top), d.bottom) - 8 : b.top - h - 8 < 8 ? b.bottom + 8 : b.top - h - 8;
   pop.style.left = `${side ? b.width + 10 : Math.max(0, Math.min(r.left - b.left, b.width - pop.offsetWidth))}px`;
   pop.style.top = `${Math.max(8, Math.min(y, innerHeight - h - 8)) - b.top}px`;
 }
@@ -97,19 +119,19 @@ doc.onscroll = place; addEventListener("resize", () => { if (on) place(); else p
 
 function apply(auto) {
   const c = chosen(), old = box.value; editing(true);
-  box.value = checked = R.remove(old, c); before = old; cut = cut.concat(c);
+  box.value = checked = R.remove(old, c); before ??= old; steps++; cut = cut.concat(c);
   S.cuts.unshift({ at: Date.now(), save: R.tokens(c), items: c.map(f => ({ text: f.text.slice(0, 600), save: f.save })) }); S.cuts.length = Math.min(S.cuts.length, KEEP); keep();
   say(`Deleted ${count(c.length, "repeat")}.`, `${about(R.tokens(c)).replace("a", "A")} saved. `, link("Undo", undo));
   if (auto === true) showCuts(true);
 }
 function undo() {
-  box.value = checked = before; before = null; cut = []; S.cuts.shift(); keep(); $("cuts").hidden = true; say("Your original text is back.");
+  box.value = checked = before; before = null; cut = []; S.cuts.splice(0, steps); steps = 0; keep(); $("cuts").hidden = true; say("Your original text is back.");
 }
 // the newest deletion, with up to four older ones folded away
 function showCuts(canUndo) {
   const items = c => el("ul", {}, ...c.items.map(i => el("li", {}, i.text + " ", el("span", { textContent: `${i.save} tokens` }))));
   const [now, ...old] = S.cuts;
-  if (!now) return;
+  if (!now) return say("Nothing deleted yet.");
   const x = icon("x", "Close", () => { $("cuts").hidden = true; });
   const top = el("div", { className: "top" }, el("b", { textContent: `Deleted ${count(now.items.length, "repeat")}, ${about(now.save)} saved` }));
   if (canUndo === true && before !== null) top.append(el("button", { textContent: "Undo", onclick: undo }));
@@ -117,7 +139,7 @@ function showCuts(canUndo) {
   $("cuts").replaceChildren(top, items(now));
   if (old.length) $("cuts").append(el("details", {}, el("summary", { textContent: `Earlier deletions (${old.length})` }),
     ...old.map(c => el("div", {}, el("p", { textContent: `${new Date(c.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}, ${about(c.save)}` }), items(c)))));
-  $("cuts").hidden = false;
+  $("cuts").hidden = false; if (LINK && !canUndo) $("cuts").scrollIntoView({ block: "center" });
 }
 
 // ---------- overthink less: the lowest effort level that passed shared tests ----------
@@ -136,14 +158,15 @@ function question(text) {
 }
 let worker, asked = 0, work = 0;                     // work: seconds AskWatt itself has computed since the last message
 const waiting = new Map();
-function scores(text) {
+const scores = text => compare({ text, tasks: allTests().map(t => t.task) });
+function compare(question) {
   try {
     if (!worker) {
       worker = new Worker("match.js");
       worker.onmessage = ({ data: d }) => { work += d.seconds || 0; waiting.get(d.id)?.(d.scores || null); waiting.delete(d.id); };
       worker.onerror = () => { for (const done of waiting.values()) done(null); waiting.clear(); };
     }
-    return new Promise(done => { waiting.set(++asked, done); worker.postMessage({ id: asked, text, tasks: allTests().map(t => t.task) }); });
+    return new Promise(done => { waiting.set(++asked, done); worker.postMessage({ id: asked, ...question }); });
   } catch { return Promise.resolve(null); }
 }
 // What the list says about this message: {level, type, task, right, tests, auto}, {careful} or null when nothing is similar
@@ -168,12 +191,12 @@ function hint() {
   if (h.hidden) return;
   if (tip.careful) return h.replaceChildren(el("span", { textContent: "This may be a health, legal or safety question, so AskWatt leaves your effort level alone." }));
   const line = el("span"), tests = `${tip.right} of ${tip.tests} shared ${tip.tests === 1 ? "test was" : "tests were"} correct`;
-  if (tip.use) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), LINK ? " is counted for this message." : " will be used for this message.");
+  if (tip.use) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), " will be used for this message.");
   else if (alone(tip)) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), ` will be chosen automatically. ${tests}.`);
   else line.append(el("b", { textContent: `${NAME[tip.level]} effort may be enough.` }), ` Similar to “${tip.task}” (${tests}${tip.auto || LINK ? "" : `, and it needs ${NEED} to be chosen automatically`}).`);
   h.replaceChildren(line);
-  if (LINK && !tip.use) line.append(" Pick it in Claude's own menu.");
-  if (!alone(tip)) h.append(el("button", { textContent: tip.use ? "Undo" : LINK ? `I switched to ${tip.level}` : `Use ${tip.level} effort`, onclick: () => { tip.use = !tip.use; hint(); } }));
+  if (LINK) line.append(" If this chat is set higher, lower it in Claude's own menu.");
+  if (!alone(tip) && !LINK) h.append(el("button", { textContent: tip.use ? "Undo" : `Use ${tip.level} effort`, onclick: () => { tip.use = !tip.use; hint(); } }));
 }
 function look4() {                                   // a moment after the user stops typing
   clearTimeout(tipTimer);
@@ -244,7 +267,7 @@ function draw() {
   $("intro").hidden = !!chat.turns.length;
   $("title").textContent = chat.name || "New chat";
   const saved = chat.turns.reduce((n, t) => n + (t.saved || 0), 0);
-  $("saved").hidden = !S.cuts.length; $("saved").textContent = saved ? `${saved} tokens saved` : "Recent deletions";
+  $("saved").hidden = !S.cuts.length && !LINK; $("saved").textContent = LINK ? "Deleted text" : saved ? `${saved} tokens saved` : "Recent deletions";
   $("send").hidden = !idle; $("stop").hidden = idle; hint();
   sidebar();
 }
@@ -267,7 +290,7 @@ function sidebar() {
 }
 const bottom = () => { $("main").scrollTop = $("main").scrollHeight; };
 const near = () => $("main").scrollHeight - $("main").scrollTop - $("main").clientHeight < 90;
-function clear() { editing(true); box.value = ""; checked = ""; before = null; cut = []; replaceFrom = null; pics = []; thumbs(); say(); $("cuts").hidden = true; tip = null; tipText = ""; hint(); }
+function clear() { editing(true); box.value = ""; checked = ""; before = null; steps = 0; cut = []; replaceFrom = null; pics = []; thumbs(); say(); $("cuts").hidden = true; tip = null; tipText = ""; hint(); }
 function edit(i) {
   clear(); box.value = checked = chat.turns[i].content; replaceFrom = i; box.focus();
   say("Editing your message.", "Sending replaces it and everything after it. ", link("Cancel", clear));
@@ -340,8 +363,9 @@ function send() {
   if (busy) return;
   let popped = false;
   if (found) chosen().length ? apply() : editing(true);     // only what the user deleted is left out
-  else if (S.mode !== "off" && box.value !== checked && R.find(box.value).length) {
-    reduce();
+  else if (S.mode !== "off" && box.value !== checked && R.find(box.value, S.mode === "choose").length) {
+    found = R.find(box.value, S.mode === "choose").map(f => ({ ...f, drop: S.mode === "auto", save: R.tokens([f]) }));
+    S.mode === "auto" ? apply(true) : review();
     if (S.mode === "choose") { checked = box.value; return say(`${count(found.length, "repeat")} found.`, "Delete the ones you want, then press send again."); }
     popped = true;
   }
@@ -349,7 +373,7 @@ function send() {
   if (!content) return say("Write a message first.");
   if (bytes(content) > LIMIT) return say("Not sent.", WHY.prompt_too_large);
   if (LINK) {                                        // the panel hands the text to the real chat, where the user presses Send
-    S.wait = { read: R.tokens(cut), wrote: tip?.use && tipText === box.value ? fewer(tip.type, S.effort, tip.level) : 0 }; keep();
+    S.wait = { read: R.tokens(cut), wrote: 0 }; keep();
     say("Putting it in your chat…"); return LINK.put(content);
   }
   const undoTurns = chat.turns, draft = box.value, images = pics, full = expand(content), plan = tip && tipText === box.value ? { tip } : {};
@@ -453,9 +477,9 @@ $("taskCopy").onclick = async () => { try { await navigator.clipboard.writeText(
 
 // ---------- model menu ----------
 function models() {
-  $("model").firstElementChild.textContent = LINK ? `Your level: ${EFFORTS[S.effort].toLowerCase()}` : `${modelName(S.model)}, ${EFFORTS[S.effort].toLowerCase()} effort`;
+  $("model").firstElementChild.textContent = `${modelName(S.model)}, ${EFFORTS[S.effort].toLowerCase()} effort`;
   $("models").replaceChildren(...MODELS.map(([id, name, use]) => { const b = el("button", { onclick: () => { S.model = id; keep(); models(); menu(false); $("model").focus(); } }, el("b", { textContent: name }), el("small", { textContent: use })); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", id === S.model); return b; }),
-    el("p", { textContent: LINK ? "Tell AskWatt which effort level this chat uses in Claude." : "Effort: how much Claude thinks. Less uses less energy." }), Object.assign(el("div", { className: "seg", id: "effort" }), { innerHTML: Object.entries(EFFORTS).map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("") }));
+    el("p", { textContent: "Effort: how much Claude thinks. Less uses less energy." }), Object.assign(el("div", { className: "seg", id: "effort" }), { innerHTML: Object.entries(EFFORTS).map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("") }));
   seg("effort", S.effort, v => { S.effort = v; models(); tipText = ""; look4(); });
 }
 function menu(yes) { $("models").hidden = !yes; $("model").setAttribute("aria-expanded", yes); }
@@ -482,7 +506,7 @@ $("openPlugins").onclick = () => { document.body.classList.remove("nav"); plugin
 for (const d of document.querySelectorAll("dialog")) { d.querySelector(".x").onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; }
 $("file").onclick = () => $("picker").click(); $("picker").onchange = e => { add([...e.target.files]); e.target.value = ""; };
 $("box").ondragover = e => e.preventDefault(); $("box").ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); add([...e.dataTransfer.files]); } };
-box.oninput = () => { before = null; if (!box.value.trim()) { cut = []; checked = ""; } if (replaceFrom === null) say(); look4(); };
+box.oninput = () => { before = null; steps = 0; if (!box.value.trim()) { cut = []; checked = ""; } if (replaceFrom === null) say(); look4(); };
 box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
 box.onpaste = e => {
   if (e.clipboardData.files.length) { e.preventDefault(); return add([...e.clipboardData.files]); }
@@ -490,11 +514,10 @@ box.onpaste = e => {
 
 // ---------- beside a real chat ----------
 if (LINK) {
-  chat.name = LINK.name;
   $("send").title = "Put in chat"; $("send").setAttribute("aria-label", "Put in chat");
   LINK.placed = ok => { if (ok) { clear(); S.draft = ""; keep(); } say(...ok ? ["It's in your chat.", "Check it, then press Claude's send button."] : ["Not moved.", "Click in Claude's message box, then try again."]); };
   LINK.sent = () => { if (S.wait) record(S.wait); S.wait = null; keep(); say("Sent.", "Claude's answer appears in your chat."); };
-  LINK.taken = text => { editing(true); box.value = [box.value.trim(), text].filter(Boolean).join("\n\n"); box.oninput(); if (S.mode !== "off" && R.find(box.value).length) reduce(); };
+  LINK.taken = text => { editing(true); box.value = [box.value.trim(), text].filter(Boolean).join("\n\n"); box.oninput(); if (S.mode !== "off") reduce(); };
   LINK.hasText = yes => { $("take").hidden = !yes; };
   $("take").onclick = LINK.take;
   box.addEventListener("input", () => { S.draft = box.value; keep(); });
@@ -504,6 +527,7 @@ if (LINK) {
 function start(d) {
   try { const old = JSON.parse(localStorage.askwatt || "{}"); Object.assign(S, { mode: old.mode || S.mode, look: old.look || S.look }, JSON.parse(localStorage[STORE] || "{}")); } catch {}
   if (d?.S && !S.chats.length) S = d.S;
+  if (LINK) S.effort = "high";                       // Claude's own setting is not visible here, so any tested lower level is worth a hint
   if (!modelName(S.model)) S.model = "claude-sonnet-5-6";
   chat = S.chats.find(c => c.id === S.cur) || chat;
   if (d?.draft || LINK && S.draft) box.value = d?.draft || S.draft;

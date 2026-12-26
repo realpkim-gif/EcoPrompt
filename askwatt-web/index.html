@@ -51,7 +51,7 @@
   <main id="main">
     <section id="intro">
       <h2>Use AI with less waste</h2>
-      <p>AskWatt helps Claude <b>read less</b>, by deleting sentences that appear twice in your text, and <b>overthink less</b>, by using the lowest effort level that passed shared tests.</p>
+      <p>AskWatt helps Claude <b>read less</b>, by deleting repeated sentences in your text, and <b>overthink less</b>, by using the lowest effort level that passed shared tests.</p>
       <button id="example" aria-label="Try this example">
         <span>The Golden Gate Bridge opened to traffic in 1937. It connects San Francisco to Marin County, and it took about four years to build. <mark>It connects San Francisco to Marin County, and it took about four years to build.</mark> Its color is called International Orange. Fog is common at the bridge in summer. <mark>Its color is called International Orange.</mark></span>
         <b>Try deleting these repeats</b>
@@ -127,6 +127,7 @@
 </dialog>
 
 <script src="repeats.js"></script>
+<script src="rules.js"></script>
 <script src="import.js"></script>
 <script src="tasks.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>

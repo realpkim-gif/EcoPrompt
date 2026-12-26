@@ -19,7 +19,7 @@
       }
       if (link && link.chat !== m.chat) return location.reload();
       if (link) return;
-      link = window.AskWattLink = { chat: m.chat, name: m.name || "This chat", put: text => port.postMessage({ put: text }), take: () => port.postMessage({ take: true }),
+      link = window.AskWattLink = { chat: m.chat, put: text => port.postMessage({ put: text }), take: () => port.postMessage({ take: true }),
         ready: () => link.hasText(!!link.last) };
       document.body.append(Object.assign(document.createElement("script"), { src: "app.js" }));
     });

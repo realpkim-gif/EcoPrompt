@@ -13,8 +13,8 @@ candidate matching only where it is measured to help.
 
 ## The product: the AskWatt website
 
-[askwatt-web/](askwatt-web/README.md) is a chat page for Claude with nothing to install. It highlights exact repeats in
-every prompt so you can delete them, and suggests the lowest effort level that passed shared tests. Both checks run in
+[askwatt-web/](askwatt-web/README.md) is a chat page for Claude with nothing to install. It highlights exact and
+reworded repeats so you can delete them, and suggests the lowest effort level that passed shared tests. Both checks run in
 the browser. An optional [browser panel](askwatt-extension/README.md) opens the same tool beside a normal Claude chat. The paper is in [paper/askwatt/](paper/askwatt/AskWatt.pdf).
 
 ## Research tools: the full check in Claude Code or Python

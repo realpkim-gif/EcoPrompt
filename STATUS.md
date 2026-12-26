@@ -31,12 +31,13 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
 ## Latest work (Dec 25): AskWatt paper, website and MiniLM
 
 - **Challenge entry:** `paper/askwatt/` merges EcoPrompt with our mentor's AskWatt draft (title page + 10 pages).
-- **Website:** `askwatt-web/` is the product. It removes exact copies from every prompt and suggests the lowest effort
+- **Website:** `askwatt-web/` is the product. It removes exact copies from every prompt, suggests
+  reworded repeats (MiniLM + rules, 92% safe on the E04 test pairs, user decides) and suggests the lowest effort
   level that passed shared tests (MiniLM matching in the browser). No type of task has the 29 tests needed for automatic
   choice yet. Tested with a stand-in for Claude, and a first real message worked (Dec 25).
 - **Optional panel:** `askwatt-extension/` opens the same tool beside a real Claude chat, separately for each chat. The
-  user presses Send. Tested in Edge on a stand-in page, not yet on claude.ai.
-- **Full check:** reworded repeats stay in the research code: `/ecoprompt` and `/ecoprompt-review`.
+  user presses Send. Tested in Edge on a stand-in page; Patrick opened and used it on claude.ai (Dec 25).
+- **Full check:** deleting reworded repeats without asking stays in the research code: `/ecoprompt` and `/ecoprompt-review`.
 - **MiniLM (E16):** 60% less checker energy than MPNet. Equally safe at the same λ, but that needs new sentences to
   confirm (RESULTS §17), so MPNet is still the released encoder.
 
