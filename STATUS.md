@@ -35,7 +35,9 @@ The goal is safe token (API cost) reduction. Energy saving is a conditional side
   chat. It removes exact copies, suggests reworded repeats (MiniLM + rules, 92% safe on the E04 test pairs, user decides)
   and suggests the lowest effort level that passed shared tests. One button switches Claude's level and another switches it
   back. The user presses Send. Version 0.5.0 deletes at the user's click, has Undo and Done, lists deletions at the bottom
-  and always shows Claude's level, also when nobody has tested a similar question. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
+  and always shows Claude's level. Version 0.5.1 always recommends a level: from the shared tests, or else from a simple rule
+  (short and easy-looking: low, otherwise stay). On 200 new questions written by Claude it gave low to 49 of 50 easy and
+  0 of 50 hard ones. Tested in Chrome and Edge on a stand-in page. On claude.ai, lowering the effort and the steps
   that fill the message box worked (Dec 25).
 - **Download:** `askwatt-panel.zip` on the GitHub releases page, made by `askwatt-extension/build.py`.
 - **Website:** dropped as a product (Dec 25). `askwatt-web/` stays because the panel is built from its files.

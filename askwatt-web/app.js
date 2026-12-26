@@ -168,7 +168,7 @@ function showCuts(jump) {
 const NEED = 29, CUTOFF = 0.55, LEVELS = ["low", "medium", "high", "extra", "max"];   // 29 tests: Section 3.3 of the paper; the cutoff was chosen by hand
 const NAME = { low: "Low", medium: "Medium", high: "High", extra: "Extra", max: "Max" };
 // questions about health, law and safety keep their setting
-const CAREFUL = /\b(health|medic\w*|medicine|doctor|nurse|hospital|patients?|pills?|dos(e|es|age)|drugs?|tablets?|mg|vaccin\w*|symptom\w*|diagnos\w*|disease|infection|allerg\w*|asthma|insulin|diabet\w*|cancer|heart|blood|pain|fever|pregnan\w*|baby|surgery|therapy|depress\w*|anxi\w*|suicid\w*|self-harm|overdose|poison\w*|toxic|bleach|chemicals?|legal\w*|laws?|lawyer|attorney|court|sue|lawsuit|contract|lease|visa|immigration|arrest\w*|police|crime|criminal|rights|tax(es)?|custody|divorce|safe|safety|danger\w*|emergency|injur\w*|burn\w*|chok\w*|electric shock|gas leak|carbon monoxide|fire|weapon|gun)\b/i;
+const CAREFUL = /\b(health|medic\w*|medicine|doctor|nurse|hospital|patients?|pills?|dos(e|es|age)|drugs?|tablets?|mg|vaccin\w*|symptom\w*|diagnos\w*|disease|infection|allerg\w*|asthma|insulin|diabet\w*|cancer|heart|blood|pain|fever|pregnan\w*|baby|surgery|therapy|depress\w*|anxi\w*|suicid\w*|self-harm|overdose|poison\w*|toxic|bleach|chemicals?|legal\w*|laws?|lawyer|attorney|court|sue|lawsuit|contract|lease|visa|immigration|arrest\w*|police|crime|criminal|rights|tax(es)?|custody|divorce|safe|safety|danger\w*|emergency|injur\w*|burn\w*|chok\w*|electric shock|gas leak|carbon monoxide|fire|weapon|gun|warning|hazard\w*|infant|newborn|formula|highway|driving|trailer|tow(ing)?|brak(e|es|ing)|tires?|construction|harness\w*|hard hats?|space heater)\b/i;
 const allTests = () => AskWattTasks.concat(S.tests);
 
 // Only the question is compared, because a long article would hide what the user is really asking.
@@ -208,7 +208,9 @@ async function match(text, from) {
 }
 let tip = null, tipText = "", tipTimer;              // the suggestion for the text in the box; tip.use when the user took it
 const alone = m => m.auto && S.mode === "auto" && !LINK;   // chosen without asking; in the panel the user presses a button first
-const STEP = { max: "high", extra: "high", high: "medium", medium: "low" };     // one level lower, for questions that nobody has tested
+// For questions unlike any tested task: a short one with no sign of hard work gets "low", anything else keeps its level. Rule chosen by hand.
+const HARD = /\b(pro(ve|of)|deriv\w*|debug\w*|code|coding|program\w*|script|function|algorithm|software|python|java\w*|sql|analy[sz]\w*|essay|thesis|report|research\w*|compar\w*|contrast|evaluat\w*|critique|assess\w*|design\w*|strateg\w*|plan\w*|step.by.step|optimi[sz]\w*|solve|equation\w*|integral\w*|theorem|probabilit\w*|statistic\w*|physics|chemistry|invest\w*|financ\w*|mortgage|compound\w*|explain|why|justify|argu\w*|every|each|all|both|then|after|before|if|unless|without|exactly|respectively)\b|```|https?:/i;
+const simple = text => { const t = text.trim(); return t.split(/\s+/).length <= 20 && !t.includes("\n") && (t.match(/\d[\d.,]*/g) || []).length <= 2 && !HARD.test(t); };
 function hint() {
   const h = $("hint"), low = LINK && S.back;        // low: the panel lowered this chat, and it stays low until the user goes back
   h.hidden = !low && (!tip && !LINK || S.mode === "off") || !!busy;
@@ -217,18 +219,22 @@ function hint() {
   if (low) return h.replaceChildren(el("span", {}, el("b", { textContent: `${NAME[S.effort]} effort` }), " is on in Claude for your next messages too. Go back for harder questions."),
     el("button", { textContent: `Back to ${S.back}`, onclick: () => LINK.change(S.back) }));
   if (tip?.careful) return h.replaceChildren(el("span", { textContent: "This may be a health, legal or safety question, so AskWatt leaves your effort level alone." }));
+  const at = LINK?.level, text = box.value.trim(), looked = text.length >= 8 && tipText === box.value;
+  const we = level => el("b", { textContent: `We recommend ${level} effort.` });
+  if (LINK && at !== "low" && looked && (tip ? HARD.test(question(text)) : at && !simple(text)))        // similar words do not make a hard question easy
+    return h.replaceChildren(at ? el("span", {}, we(at), " Claude is already on it.") : el("span", { textContent: "This looks like a harder question, so keep your effort level." }));
   if (!tip) {                                        // the panel always says where Claude's level stands
-    const at = LINK.level, long = box.value.trim().length >= 8, looked = long && tipText === box.value;
-    h.replaceChildren(at ? el("span", {}, "Claude is on ", el("b", { textContent: `${NAME[at]} effort` }), at === "low" ? ", its lowest level."
-      : !long ? ". Write your message, and AskWatt checks if less may be enough." : !looked ? ". Checking your question…" : ". Nobody has tested a question like this yet. If it is an easy one, you can try one level lower.")
-      : el("span", { textContent: "AskWatt sees no effort level for the Claude model in this chat, so there is nothing to lower." }));
-    if (looked && STEP[at]) h.append(use(STEP[at]));
+    h.replaceChildren(!at ? el("span", { textContent: "AskWatt sees no effort level for the Claude model in this chat, so there is nothing to lower." })
+      : at === "low" ? el("span", {}, "Claude is on ", el("b", { textContent: "Low effort" }), ", its lowest level.")
+      : looked ? el("span", {}, we("low"), " This looks like a short, simple question.")
+      : el("span", {}, "Claude is on ", el("b", { textContent: `${NAME[at]} effort` }), text.length < 8 ? ". Write your message to get a recommendation." : ". Checking your question…"));
+    if (looked && at && at !== "low") h.append(use("low"));
     return;
   }
   const line = el("span"), tests = `${tip.right} of ${tip.tests} shared ${tip.tests === 1 ? "test was" : "tests were"} correct`;
   if (tip.use) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), " will be used for this message.");
   else if (alone(tip)) line.append(el("b", { textContent: `${NAME[tip.level]} effort` }), ` will be chosen automatically. ${tests}.`);
-  else line.append(el("b", { textContent: `${NAME[tip.level]} effort may be enough.` }), ` Similar to “${tip.task}” (${tests}${tip.auto || LINK ? "" : `, and it needs ${NEED} to be chosen automatically`}).`);
+  else line.append(we(tip.level), ` Similar to “${tip.task}” (${tests}${tip.auto || LINK ? "" : `, and it needs ${NEED} to be chosen automatically`}).`);
   h.replaceChildren(line);
   if (LINK && !LINK.level) line.append(" If this chat is set higher, lower it in Claude's own menu.");
   if (LINK?.level) h.append(use(tip.level));
